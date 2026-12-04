@@ -1,0 +1,171 @@
+export type ThemeMode = "light" | "dark" | "system";
+export type BackgroundType = "gradient" | "solid" | "image";
+export type WidgetSize = "s" | "m" | "l";
+export type WidgetType = "search" | "clock" | "speedDial" | "notes";
+
+export type SearchProviderId = "browser" | "duckduckgo" | "brave" | "ecosia" | "custom";
+
+export type SpeedDialLink = {
+  id: string;
+  title: string;
+  url: string;
+};
+
+export type WidgetConfig = {
+  id: string;
+  type: WidgetType;
+  size: WidgetSize;
+  visible: boolean;
+  order: number;
+};
+
+export type HotTabSettings = {
+  version: 1;
+  theme: {
+    mode: ThemeMode;
+    accent: string;
+    backgroundType: BackgroundType;
+    backgroundValue: string;
+    fontScale: number;
+  };
+  search: {
+    providerId: SearchProviderId;
+    customTemplate: string;
+  };
+  widgets: WidgetConfig[];
+  notes: string;
+  speedDial: SpeedDialLink[];
+};
+
+export const SEARCH_PROVIDERS: Array<{
+  id: SearchProviderId;
+  label: string;
+  template?: string;
+  extensionOnly?: boolean;
+}> = [
+  {
+    id: "browser",
+    label: "Browser default",
+    extensionOnly: true,
+  },
+  {
+    id: "duckduckgo",
+    label: "DuckDuckGo",
+    template: "https://duckduckgo.com/?q={query}",
+  },
+  {
+    id: "brave",
+    label: "Brave Search",
+    template: "https://search.brave.com/search?q={query}",
+  },
+  {
+    id: "ecosia",
+    label: "Ecosia",
+    template: "https://www.ecosia.org/search?q={query}",
+  },
+  {
+    id: "custom",
+    label: "Custom template",
+    template: "https://example.com/search?q={query}",
+  },
+];
+
+export const DEFAULT_SETTINGS: HotTabSettings = {
+  version: 1,
+  theme: {
+    mode: "system",
+    accent: "#38bdf8",
+    backgroundType: "gradient",
+    backgroundValue: "linear-gradient(145deg, #0f172a 0%, #1e293b 45%, #0ea5e9 160%)",
+    fontScale: 1,
+  },
+  search: {
+    providerId: "browser",
+    customTemplate: "https://duckduckgo.com/?q={query}",
+  },
+  widgets: [
+    { id: "search", type: "search", size: "l", visible: true, order: 0 },
+    { id: "clock", type: "clock", size: "m", visible: true, order: 1 },
+    { id: "speedDial", type: "speedDial", size: "l", visible: true, order: 2 },
+    { id: "notes", type: "notes", size: "m", visible: true, order: 3 },
+  ],
+  notes: "",
+  speedDial: [
+    { id: "mdn", title: "MDN", url: "https://developer.mozilla.org/" },
+    { id: "github", title: "GitHub", url: "https://github.com/" },
+    { id: "wikipedia", title: "Wikipedia", url: "https://wikipedia.org/" },
+  ],
+};
+
+export function createId(prefix: string): string {
+  return `${prefix}-${Math.random().toString(36).slice(2, 9)}`;
+}
+
+export function normalizeSettings(raw: unknown): HotTabSettings {
+  if (!raw || typeof raw !== "object") {
+    return structuredClone(DEFAULT_SETTINGS);
+  }
+
+  const input = raw as Partial<HotTabSettings>;
+  const base = structuredClone(DEFAULT_SETTINGS);
+
+  return {
+    version: 1,
+    theme: {
+      mode: input.theme?.mode ?? base.theme.mode,
+      accent: input.theme?.accent ?? base.theme.accent,
+      backgroundType: input.theme?.backgroundType ?? base.theme.backgroundType,
+      backgroundValue: input.theme?.backgroundValue ?? base.theme.backgroundValue,
+      fontScale: clamp(input.theme?.fontScale ?? base.theme.fontScale, 0.85, 1.35),
+    },
+    search: {
+      providerId: input.search?.providerId ?? base.search.providerId,
+      customTemplate: input.search?.customTemplate ?? base.search.customTemplate,
+    },
+    widgets:
+      Array.isArray(input.widgets) && input.widgets.length > 0
+        ? input.widgets
+            .map((widget, index) => ({
+              id: widget.id || createId("widget"),
+              type: widget.type,
+              size: widget.size ?? "m",
+              visible: widget.visible !== false,
+              order: typeof widget.order === "number" ? widget.order : index,
+            }))
+            .sort((a, b) => a.order - b.order)
+        : base.widgets,
+    notes: typeof input.notes === "string" ? input.notes : base.notes,
+    speedDial: Array.isArray(input.speedDial)
+      ? input.speedDial
+          .filter((item) => item && typeof item.url === "string")
+          .map((item) => ({
+            id: item.id || createId("link"),
+            title: item.title || item.url,
+            url: item.url,
+          }))
+      : base.speedDial,
+  };
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+export function resolveBackground(settings: HotTabSettings): string {
+  const { backgroundType, backgroundValue } = settings.theme;
+  if (backgroundType === "image") {
+    return `center / cover no-repeat url("${backgroundValue}")`;
+  }
+  return backgroundValue;
+}
+
+export function resolveSearchTemplate(settings: HotTabSettings): string | null {
+  if (settings.search.providerId === "browser") return null;
+  if (settings.search.providerId === "custom") {
+    return settings.search.customTemplate;
+  }
+  return (
+    SEARCH_PROVIDERS.find((provider) => provider.id === settings.search.providerId)?.template ??
+    null
+  );
+}

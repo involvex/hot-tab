@@ -1,0 +1,58 @@
+# AGENTS.md
+
+## Commands
+
+- `bun install` — install workspace deps
+- `bun run doctor` — magic-pwa tooling check
+- `bun run dev` / `bun run dev:web` — Vite PWA on `:5173` (LAN host)
+- `bun run build` — all enabled targets (web + chrome)
+- `bun run build:web` — `dist/web`
+- `bun run build:chrome` — `dist/chrome` (load unpacked)
+- `bun run lint` / `bun run fmt` / `bun run check` — Bun tooling scripts when present
+
+Never auto-run `adb install` / device launch commands for the user.
+
+## Layout
+
+```text
+apps/web          # PWA Vite config (vite-plugin-pwa only here)
+apps/browser      # MV3 manifest, background SW, offscreen stitch, icons
+packages/ui       # Shared React NTP UI, settings, storage, search
+magic-pwa.config.ts
+dist/web
+dist/chrome
+```
+
+## Conventions
+
+- English UI copy; slogan: “Relax in your browser – custom new tab, hotkeys & full-page screenshots.”
+- Prefer Bun for CLI scripts; Node is fine when Vite/Electron tooling requires it
+- Keep `vite-plugin-pwa` off the Chrome/extension Vite config
+- Extension permissions live in `magic-pwa.config.ts` → `chrome.permissions` (builder overwrites manifest permissions on build)
+- New tab override: `chrome_url_overrides.newtab` → `index.html`
+- Search: use `chrome.search.query` for browser default; do not set `chrome_settings_overrides`
+- Settings are local (`chrome.storage.local` / `localStorage`); no accounts
+- Screenshot: `activeTab` + `scripting` + offscreen stitch; no `debugger`, no permanent `<all_urls>`
+
+## Gotchas
+
+- magic-pwa `create` scaffolds a monorepo (`apps/*`, `packages/ui`), not the older `src/renderer` layout
+- Chrome builder overwrites `name`, `version`, `permissions`, `host_permissions` from config
+- Suggested hotkey `Alt+Shift+S` may be rejected or remapped by Chrome — users rebind under `chrome://extensions/shortcuts`
+- Titanium NTP overrides need a build after the Aug 2026 restore; Kiwi is discontinued
+- Do not add adblock-rust / DNR blocker into this listing (single-purpose + rule limits)
+
+## Current work
+
+Hot Tab v0.1: customizable new tab + full-page screenshot (web PWA + Chrome MV3). See `README.md`.
+
+## Learned preferences
+
+- User runs ADB / device installs themselves — print commands only
+- Prefer magic-pwa for multi-target web/chrome shells
+
+## Learned workspace facts
+
+- Repo slug/name: Hot Tab (`com.involvex.hottab`)
+- Targets enabled: web + chrome only (no electron, no android/Expo)
+- Shared UI package: `@hot-tab/ui`

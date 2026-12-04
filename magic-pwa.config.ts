@@ -1,0 +1,55 @@
+import { defineConfig } from "@involvex/magic-pwa";
+
+export default defineConfig({
+  name: "Hot Tab",
+  slug: "hot-tab",
+  appId: "com.involvex.hottab",
+  description: "Relax in your browser – custom new tab, hotkeys & full-page screenshots.",
+  author: "Involvex <dev@involvex.com>",
+  version: "0.1.0",
+  template: "blank",
+  targets: {
+    web: true,
+    electron: false,
+    chrome: true,
+    android: false,
+  },
+  pwa: {
+    startUrl: "/",
+    display: "standalone",
+    themeColor: "#0f172a",
+    backgroundColor: "#0f172a",
+    outDir: "dist/web",
+  },
+  electron: {
+    outDir: "dist/electron",
+    windowTitle: "Hot Tab",
+    width: 1200,
+    height: 800,
+    minWidth: 800,
+    minHeight: 600,
+  },
+  chrome: {
+    outDir: "dist/chrome",
+    manifestVersion: 3,
+    permissions: [
+      "storage",
+      "search",
+      "activeTab",
+      "scripting",
+      "downloads",
+      "commands",
+      "offscreen",
+    ],
+    hostPermissions: [],
+  },
+  android: {
+    outDir: "dist/android",
+    packageName: "com.involvex.hottab",
+    mode: "url",
+    url: "http://localhost:5173",
+    statusBarStyle: "auto",
+    enableHaptics: false,
+    staticServer: false,
+  },
+});

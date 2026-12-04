@@ -1,0 +1,32 @@
+{
+  "name": "hot-tab",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Relax in your browser – custom new tab, hotkeys & full-page screenshots.",
+  "author": "Involvex <dev@involvex.com>",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "doctor": "magic-pwa doctor",
+    "build": "magic-pwa build",
+    "dev": "bun run --cwd apps/web dev",
+    "dev:web": "bun run --cwd apps/web dev",
+    "build:web": "magic-pwa build web",
+    "build:chrome": "magic-pwa build chrome",
+    "lint": "bun lint --no-script",
+    "lint:fix": "bun lint --no-script --fix",
+    "fmt": "bun fmt --no-script",
+    "fmt:check": "bun fmt --no-script --check",
+    "check": "bun check --no-script -b"
+  },
+  "devDependencies": {
+    "@involvex/magic-pwa": "^0.7.1",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.3"
+  }
+}

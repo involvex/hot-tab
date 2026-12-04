@@ -1,0 +1,131 @@
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { ClockWidget } from "./components/ClockWidget";
+import { NotesWidget } from "./components/NotesWidget";
+import { SearchWidget } from "./components/SearchWidget";
+import { SettingsPanel } from "./components/SettingsPanel";
+import { SpeedDialWidget } from "./components/SpeedDialWidget";
+import { isChromeExtension, platformLabel } from "./lib/platform";
+import {
+  DEFAULT_SETTINGS,
+  resolveBackground,
+  type HotTabSettings,
+  type SearchProviderId,
+} from "./lib/settings";
+import { loadSettings, saveSettings } from "./lib/storage";
+
+export default function App() {
+  const [settings, setSettings] = useState<HotTabSettings>(DEFAULT_SETTINGS);
+  const [ready, setReady] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [systemDark, setSystemDark] = useState(
+    () => window.matchMedia("(prefers-color-scheme: dark)").matches,
+  );
+
+  useEffect(() => {
+    void loadSettings().then((loaded) => {
+      const next =
+        !isChromeExtension() && loaded.search.providerId === "browser"
+          ? {
+              ...loaded,
+              search: { ...loaded.search, providerId: "duckduckgo" as const },
+            }
+          : loaded;
+      setSettings(next);
+      setReady(true);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    void saveSettings(settings);
+  }, [ready, settings]);
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = () => setSystemDark(media.matches);
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, []);
+
+  const dark = settings.theme.mode === "dark" || (settings.theme.mode === "system" && systemDark);
+
+  const shellStyle = useMemo(
+    () =>
+      ({
+        "--accent": settings.theme.accent,
+        "--font-scale": String(settings.theme.fontScale),
+        background: resolveBackground(settings),
+      }) as CSSProperties,
+    [settings],
+  );
+
+  const visibleWidgets = [...settings.widgets]
+    .filter((widget) => widget.visible)
+    .sort((a, b) => a.order - b.order);
+
+  function patchSettings(next: HotTabSettings) {
+    setSettings(next);
+  }
+
+  function onProviderChange(providerId: SearchProviderId) {
+    setSettings((current) => ({
+      ...current,
+      search: { ...current.search, providerId },
+    }));
+  }
+
+  return (
+    <div className={`shell ${dark ? "theme-dark" : "theme-light"}`} style={shellStyle}>
+      <header className="topbar">
+        <div>
+          <p className="eyebrow">Hot Tab</p>
+          <h1>Relax in your browser</h1>
+        </div>
+        <div className="topbar-actions">
+          <span className="pill">{platformLabel()}</span>
+          <button type="button" className="btn" onClick={() => setSettingsOpen(true)}>
+            Customize
+          </button>
+        </div>
+      </header>
+
+      <main className="widget-grid">
+        {visibleWidgets.map((widget) => (
+          <div
+            key={widget.id}
+            className={`widget-slot size-${widget.size}`}
+            data-type={widget.type}
+          >
+            {widget.type === "search" ? (
+              <SearchWidget settings={settings} onProviderChange={onProviderChange} />
+            ) : null}
+            {widget.type === "clock" ? <ClockWidget /> : null}
+            {widget.type === "speedDial" ? (
+              <SpeedDialWidget
+                links={settings.speedDial}
+                onChange={(speedDial) => setSettings((current) => ({ ...current, speedDial }))}
+              />
+            ) : null}
+            {widget.type === "notes" ? (
+              <NotesWidget
+                value={settings.notes}
+                onChange={(notes) => setSettings((current) => ({ ...current, notes }))}
+              />
+            ) : null}
+          </div>
+        ))}
+      </main>
+
+      <footer className="footer">
+        <p>Custom new tab, hotkeys & full-page screenshots — all local, no account.</p>
+      </footer>
+
+      <SettingsPanel
+        open={settingsOpen}
+        settings={settings}
+        onClose={() => setSettingsOpen(false)}
+        onChange={patchSettings}
+      />
+    </div>
+  );
+}
