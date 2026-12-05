@@ -54,9 +54,14 @@ Hot Tab v0.2.0: screenshot throttle/clipboard, toolbar menu, split view, theme p
 
 - User runs ADB / device installs themselves — print commands only
 - Prefer magic-pwa for multi-target web/chrome shells
+- Prefer finishing in-flight `/release-batch` work before starting new feature themes
+- Product briefs may be German; ship English UI copy only
 
 ## Learned workspace facts
 
 - Repo slug/name: Hot Tab (`com.involvex.hottab`)
+- GitHub: `involvex/hot-tab`
 - Targets enabled: web + chrome only (no electron, no android/Expo)
 - Shared UI package: `@hot-tab/ui`
+- Toolbar action has no popup: left-click screenshots; `contextMenus` for clipboard / split / settings
+- Theme presets: `default`, `hacker`, `paper`, `midnight`
