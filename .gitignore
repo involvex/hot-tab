@@ -15,3 +15,5 @@ apps/mobile/web-dist/
 .idea/
 .vscode/
 *.tsbuildinfo
+*.zip
+.cursor/hooks/state/continual-learning.json
