@@ -9,6 +9,7 @@
 - `bun run build:web` — `dist/web`
 - `bun run build:chrome` — `dist/chrome` (load unpacked)
 - `bun run lint` / `bun run fmt` / `bun run check` — Bun tooling scripts when present
+- `bun run test` — unit tests under `packages/ui`
 
 Never auto-run `adb install` / device launch commands for the user.
 
@@ -44,7 +45,7 @@ dist/chrome
 
 ## Current work
 
-Hot Tab v0.1: customizable new tab + full-page screenshot (web PWA + Chrome MV3). See `README.md`.
+Hot Tab v0.1.0: customizable new tab + full-page screenshot (web PWA + Chrome MV3). See `README.md`.
 
 ## Learned preferences
 

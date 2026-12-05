@@ -20,7 +20,8 @@
     "lint:fix": "bun lint --no-script --fix",
     "fmt": "bun fmt --no-script",
     "fmt:check": "bun fmt --no-script --check",
-    "check": "bun check --no-script -b"
+    "check": "bun check --no-script -b",
+    "test": "bun test packages/ui"
   },
   "devDependencies": {
     "@involvex/magic-pwa": "^0.7.1",
