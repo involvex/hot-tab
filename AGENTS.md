@@ -48,7 +48,7 @@ dist/chrome
 
 ## Current work
 
-Hot Tab v0.1.0: customizable new tab + full-page screenshot (web PWA + Chrome MV3). See `README.md`.
+Hot Tab v0.2.0: screenshot throttle/clipboard, toolbar menu, split view, theme presets. See `README.md`.
 
 ## Learned preferences
 
