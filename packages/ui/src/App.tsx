@@ -16,7 +16,7 @@ import { loadSettings, saveSettings } from "./lib/storage";
 export default function App() {
   const [settings, setSettings] = useState<HotTabSettings>(DEFAULT_SETTINGS);
   const [ready, setReady] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(() => window.location.hash === "#settings");
   const [systemDark, setSystemDark] = useState(
     () => window.matchMedia("(prefers-color-scheme: dark)").matches,
   );
@@ -47,6 +47,17 @@ export default function App() {
     return () => media.removeEventListener("change", onChange);
   }, []);
 
+  useEffect(() => {
+    const syncHash = () => {
+      if (window.location.hash === "#settings") {
+        setSettingsOpen(true);
+      }
+    };
+    syncHash();
+    window.addEventListener("hashchange", syncHash);
+    return () => window.removeEventListener("hashchange", syncHash);
+  }, []);
+
   const dark = settings.theme.mode === "dark" || (settings.theme.mode === "system" && systemDark);
 
   const shellStyle = useMemo(
@@ -63,6 +74,8 @@ export default function App() {
     .filter((widget) => widget.visible)
     .sort((a, b) => a.order - b.order);
 
+  const presetClass = settings.theme.preset !== "default" ? `preset-${settings.theme.preset}` : "";
+
   function patchSettings(next: HotTabSettings) {
     setSettings(next);
   }
@@ -74,8 +87,18 @@ export default function App() {
     }));
   }
 
+  function closeSettings() {
+    setSettingsOpen(false);
+    if (window.location.hash === "#settings") {
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+  }
+
   return (
-    <div className={`shell ${dark ? "theme-dark" : "theme-light"}`} style={shellStyle}>
+    <div
+      className={`shell ${dark ? "theme-dark" : "theme-light"} ${presetClass}`.trim()}
+      style={shellStyle}
+    >
       <header className="topbar">
         <div>
           <p className="eyebrow">Hot Tab</p>
@@ -123,7 +146,7 @@ export default function App() {
       <SettingsPanel
         open={settingsOpen}
         settings={settings}
-        onClose={() => setSettingsOpen(false)}
+        onClose={closeSettings}
         onChange={patchSettings}
       />
     </div>

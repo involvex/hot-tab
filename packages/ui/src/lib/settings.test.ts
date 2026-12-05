@@ -2,6 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { importSettings } from "./storage";
 import {
   DEFAULT_SETTINGS,
+  THEME_PRESETS,
+  applyThemePreset,
   normalizeSettings,
   resolveSearchTemplate,
   type HotTabSettings,
@@ -28,8 +30,29 @@ describe("normalizeSettings", () => {
     expect(next.theme.mode).toBe("dark");
     expect(next.theme.accent).toBe("#ff0000");
     expect(next.theme.fontScale).toBe(1.35);
+    expect(next.theme.preset).toBe("default");
+    expect(next.screenshot.copyToClipboard).toBe(false);
     expect(next.search).toEqual(DEFAULT_SETTINGS.search);
     expect(next.widgets).toEqual(DEFAULT_SETTINGS.widgets);
+  });
+
+  test("applies hacker preset values on normalize", () => {
+    const next = normalizeSettings({
+      theme: {
+        preset: "hacker",
+        mode: "light",
+        accent: "#ffffff",
+        backgroundType: "image",
+        backgroundValue: "https://example.com/x.png",
+        fontScale: 1.1,
+      },
+    });
+
+    expect(next.theme.preset).toBe("hacker");
+    expect(next.theme.mode).toBe(THEME_PRESETS.hacker.mode);
+    expect(next.theme.accent).toBe(THEME_PRESETS.hacker.accent);
+    expect(next.theme.backgroundValue).toBe(THEME_PRESETS.hacker.backgroundValue);
+    expect(next.theme.fontScale).toBe(1.1);
   });
 
   test("sorts widgets by order and keeps visibility defaults", () => {
@@ -46,11 +69,28 @@ describe("normalizeSettings", () => {
   });
 });
 
+describe("applyThemePreset", () => {
+  test("fills hacker colors and keeps other settings", () => {
+    const next = applyThemePreset({ ...DEFAULT_SETTINGS, notes: "keep me" }, "hacker");
+    expect(next.notes).toBe("keep me");
+    expect(next.theme.preset).toBe("hacker");
+    expect(next.theme.accent).toBe(THEME_PRESETS.hacker.accent);
+  });
+
+  test("default preset only flips the preset id", () => {
+    const themed = applyThemePreset(DEFAULT_SETTINGS, "paper");
+    const back = applyThemePreset(themed, "default");
+    expect(back.theme.preset).toBe("default");
+    expect(back.theme.accent).toBe(THEME_PRESETS.paper.accent);
+  });
+});
+
 describe("importSettings", () => {
   test("imports a valid settings JSON payload", () => {
     const payload: HotTabSettings = {
       ...DEFAULT_SETTINGS,
       notes: "hello",
+      screenshot: { copyToClipboard: true },
       search: {
         providerId: "ecosia",
         customTemplate: DEFAULT_SETTINGS.search.customTemplate,
@@ -59,6 +99,7 @@ describe("importSettings", () => {
 
     expect(importSettings(JSON.stringify(payload)).notes).toBe("hello");
     expect(importSettings(JSON.stringify(payload)).search.providerId).toBe("ecosia");
+    expect(importSettings(JSON.stringify(payload)).screenshot.copyToClipboard).toBe(true);
   });
 
   test("throws on malformed JSON", () => {

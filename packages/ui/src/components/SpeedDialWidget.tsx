@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type MouseEvent } from "react";
 import { createId, type SpeedDialLink } from "../lib/settings";
+import { openUrlInSplit, supportsSplitView } from "../lib/split";
 
 type Props = {
   links: SpeedDialLink[];
@@ -9,6 +10,7 @@ type Props = {
 export function SpeedDialWidget({ links, onChange }: Props) {
   const [title, setTitle] = useState("");
   const [url, setUrl] = useState("");
+  const splitAvailable = supportsSplitView();
 
   function onAdd(event: FormEvent) {
     event.preventDefault();
@@ -36,6 +38,15 @@ export function SpeedDialWidget({ links, onChange }: Props) {
     onChange(links.filter((link) => link.id !== id));
   }
 
+  async function onOpenSplit(event: MouseEvent, href: string) {
+    event.preventDefault();
+    event.stopPropagation();
+    const opened = await openUrlInSplit(href);
+    if (!opened) {
+      window.location.assign(href);
+    }
+  }
+
   return (
     <section className="widget speed-dial-widget">
       <header className="widget-header">
@@ -46,6 +57,16 @@ export function SpeedDialWidget({ links, onChange }: Props) {
           <a key={link.id} className="speed-dial-card" href={link.url}>
             <span className="speed-dial-title">{link.title}</span>
             <span className="speed-dial-host">{safeHost(link.url)}</span>
+            {splitAvailable ? (
+              <button
+                type="button"
+                className="speed-dial-split"
+                aria-label={`Open ${link.title} in split view`}
+                onClick={(event) => void onOpenSplit(event, link.url)}
+              >
+                Split
+              </button>
+            ) : null}
             <button
               type="button"
               className="speed-dial-remove"

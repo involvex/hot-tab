@@ -1,4 +1,9 @@
-import type { StitchRequest, StitchResponse } from "./screenshot-types";
+import type {
+  ClipboardRequest,
+  ClipboardResponse,
+  StitchRequest,
+  StitchResponse,
+} from "./screenshot-types";
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -37,24 +42,58 @@ async function stitch(request: StitchRequest): Promise<string> {
   return canvas.toDataURL("image/png");
 }
 
+async function dataUrlToPngBlob(dataUrl: string): Promise<Blob> {
+  const response = await fetch(dataUrl);
+  return response.blob();
+}
+
+async function copyScreenshot(dataUrl: string): Promise<void> {
+  const blob = await dataUrlToPngBlob(dataUrl);
+  await navigator.clipboard.write([
+    new ClipboardItem({
+      [blob.type || "image/png"]: blob,
+    }),
+  ]);
+}
+
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (!message || message.type !== "STITCH_SCREENSHOT") {
+  if (!message || typeof message !== "object" || !("type" in message)) {
     return false;
   }
 
-  void (async () => {
-    try {
-      const dataUrl = await stitch(message as StitchRequest);
-      const response: StitchResponse = { ok: true, dataUrl };
-      sendResponse(response);
-    } catch (error) {
-      const response: StitchResponse = {
-        ok: false,
-        error: error instanceof Error ? error.message : String(error),
-      };
-      sendResponse(response);
-    }
-  })();
+  if (message.type === "STITCH_SCREENSHOT") {
+    void (async () => {
+      try {
+        const dataUrl = await stitch(message as StitchRequest);
+        const response: StitchResponse = { ok: true, dataUrl };
+        sendResponse(response);
+      } catch (error) {
+        const response: StitchResponse = {
+          ok: false,
+          error: error instanceof Error ? error.message : String(error),
+        };
+        sendResponse(response);
+      }
+    })();
+    return true;
+  }
 
-  return true;
+  if (message.type === "COPY_SCREENSHOT_CLIPBOARD") {
+    void (async () => {
+      try {
+        await copyScreenshot((message as ClipboardRequest).dataUrl);
+        const response: ClipboardResponse = { ok: true };
+        sendResponse(response);
+      } catch (error) {
+        const response: ClipboardResponse = {
+          ok: false,
+          error: error instanceof Error ? error.message : String(error),
+        };
+        sendResponse(response);
+      }
+    })();
+    return true;
+  }
+
+  return false;
 });

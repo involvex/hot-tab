@@ -40,6 +40,7 @@ export default defineConfig({
       "downloads",
       "commands",
       "offscreen",
+      "contextMenus",
     ],
     hostPermissions: [],
   },

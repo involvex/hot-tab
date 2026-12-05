@@ -12,3 +12,13 @@ export type StitchResponse = {
   dataUrl?: string;
   error?: string;
 };
+
+export type ClipboardRequest = {
+  type: "COPY_SCREENSHOT_CLIPBOARD";
+  dataUrl: string;
+};
+
+export type ClipboardResponse = {
+  ok: boolean;
+  error?: string;
+};

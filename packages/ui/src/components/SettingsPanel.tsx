@@ -2,12 +2,16 @@ import type { ChangeEvent } from "react";
 import { isChromeExtension, platformLabel } from "../lib/platform";
 import {
   SEARCH_PROVIDERS,
+  THEME_PRESETS,
+  applyThemePreset,
   type BackgroundType,
   type HotTabSettings,
   type ThemeMode,
+  type ThemePreset,
   type WidgetConfig,
   type WidgetSize,
 } from "../lib/settings";
+import { supportsSplitView } from "../lib/split";
 import { downloadSettingsFile, importSettings } from "../lib/storage";
 
 type Props = {
@@ -23,15 +27,27 @@ export function SettingsPanel({ open, settings, onClose, onChange }: Props) {
   const providers = SEARCH_PROVIDERS.filter(
     (provider) => !(provider.extensionOnly && !isChromeExtension()),
   );
+  const splitAvailable = supportsSplitView();
 
   function updateTheme<K extends keyof HotTabSettings["theme"]>(
     key: K,
     value: HotTabSettings["theme"][K],
   ) {
+    const nextTheme = { ...settings.theme, [key]: value };
+    if (key !== "preset" && key !== "fontScale" && key !== "mode") {
+      nextTheme.preset = "default";
+    }
+    if (key === "mode" && settings.theme.preset !== "default") {
+      nextTheme.preset = "default";
+    }
     onChange({
       ...settings,
-      theme: { ...settings.theme, [key]: value },
+      theme: nextTheme,
     });
+  }
+
+  function onPresetChange(preset: ThemePreset) {
+    onChange(applyThemePreset(settings, preset));
   }
 
   function updateWidget(id: string, patch: Partial<WidgetConfig>) {
@@ -95,6 +111,18 @@ export function SettingsPanel({ open, settings, onClose, onChange }: Props) {
 
         <section className="settings-section">
           <h3>Theme</h3>
+          <label className="field">
+            <span>Preset</span>
+            <select
+              value={settings.theme.preset}
+              onChange={(event) => onPresetChange(event.target.value as ThemePreset)}
+            >
+              <option value="default">Default</option>
+              <option value="hacker">{THEME_PRESETS.hacker.label}</option>
+              <option value="paper">{THEME_PRESETS.paper.label}</option>
+              <option value="midnight">{THEME_PRESETS.midnight.label}</option>
+            </select>
+          </label>
           <label className="field">
             <span>Mode</span>
             <select
@@ -203,6 +231,53 @@ export function SettingsPanel({ open, settings, onClose, onChange }: Props) {
         </section>
 
         <section className="settings-section">
+          <h3>Screenshot</h3>
+          <label className="checkbox">
+            <input
+              type="checkbox"
+              checked={settings.screenshot.copyToClipboard}
+              onChange={(event) =>
+                onChange({
+                  ...settings,
+                  screenshot: {
+                    ...settings.screenshot,
+                    copyToClipboard: event.target.checked,
+                  },
+                })
+              }
+            />
+            <span>Copy full-page screenshots to the clipboard</span>
+          </label>
+          <p className="hint">
+            When enabled, captures skip the save dialog and copy a PNG instead. Right-click the
+            toolbar icon for one-shot clipboard capture.
+          </p>
+          {isChromeExtension() ? (
+            <p className="hint">
+              Suggested shortcut: Alt+Shift+S. Rebind it under{" "}
+              <code>chrome://extensions/shortcuts</code>.
+            </p>
+          ) : null}
+        </section>
+
+        {isChromeExtension() ? (
+          <section className="settings-section">
+            <h3>Split view</h3>
+            {splitAvailable ? (
+              <p className="hint">
+                Search and speed dial can open beside the current tab. Right-click the toolbar icon
+                for “Split with new Hot Tab”.
+              </p>
+            ) : (
+              <p className="hint">
+                Native split view needs Chrome 155+ (or a matching Edge build). Upgrade the browser
+                to enable split actions.
+              </p>
+            )}
+          </section>
+        ) : null}
+
+        <section className="settings-section">
           <h3>Widgets</h3>
           <ul className="widget-list">
             {[...settings.widgets]
@@ -267,16 +342,6 @@ export function SettingsPanel({ open, settings, onClose, onChange }: Props) {
             </label>
           </div>
         </section>
-
-        {isChromeExtension() ? (
-          <section className="settings-section">
-            <h3>Screenshot hotkey</h3>
-            <p className="hint">
-              Suggested shortcut: Alt+Shift+S. Rebind it under{" "}
-              <code>chrome://extensions/shortcuts</code>. Toolbar icon also captures the active tab.
-            </p>
-          </section>
-        ) : null}
       </aside>
     </div>
   );
@@ -292,7 +357,9 @@ function labelForWidget(type: WidgetConfig["type"]): string {
       return "Speed dial";
     case "notes":
       return "Notes";
-    default:
-      return type;
+    default: {
+      const _exhaustive: never = type;
+      return _exhaustive;
+    }
   }
 }

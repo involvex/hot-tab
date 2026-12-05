@@ -40,6 +40,9 @@ dist/chrome
 - magic-pwa `create` scaffolds a monorepo (`apps/*`, `packages/ui`), not the older `src/renderer` layout
 - Chrome builder overwrites `name`, `version`, `permissions`, `host_permissions` from config
 - Suggested hotkey `Alt+Shift+S` may be rejected or remapped by Chrome — users rebind under `chrome://extensions/shortcuts`
+- `captureVisibleTab` is capped at `MAX_CAPTURE_VISIBLE_TAB_CALLS_PER_SECOND` (2); the stitch loop must throttle (~500ms) and retry once on quota errors
+- Without the `tabs` permission, `tab.url` can be missing; treat that as “switch to a normal web page”, do not add `tabs` just to read URLs
+- Split view needs Chrome 155+ (`chrome.tabs.createSplit` / `splitWithTabId`); feature-detect and hide UI when absent
 - Titanium NTP overrides need a build after the Aug 2026 restore; Kiwi is discontinued
 - Do not add adblock-rust / DNR blocker into this listing (single-purpose + rule limits)
 

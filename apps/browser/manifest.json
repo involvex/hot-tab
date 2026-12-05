@@ -10,7 +10,8 @@
     "scripting",
     "downloads",
     "commands",
-    "offscreen"
+    "offscreen",
+    "contextMenus"
   ],
   "host_permissions": [],
   "background": {

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { runSearch } from "../lib/search";
 import { SEARCH_PROVIDERS, type HotTabSettings, type SearchProviderId } from "../lib/settings";
 import { isChromeExtension } from "../lib/platform";
+import { supportsSplitView } from "../lib/split";
 
 type Props = {
   settings: HotTabSettings;
@@ -13,10 +14,15 @@ export function SearchWidget({ settings, onProviderChange }: Props) {
   const providers = SEARCH_PROVIDERS.filter(
     (provider) => !(provider.extensionOnly && !isChromeExtension()),
   );
+  const splitAvailable = supportsSplitView();
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
     await runSearch(query, settings);
+  }
+
+  async function onSplitSearch() {
+    await runSearch(query, settings, { split: true });
   }
 
   return (
@@ -54,6 +60,11 @@ export function SearchWidget({ settings, onProviderChange }: Props) {
         <button type="submit" className="btn primary">
           Search
         </button>
+        {splitAvailable ? (
+          <button type="button" className="btn" onClick={() => void onSplitSearch()}>
+            Split
+          </button>
+        ) : null}
       </form>
     </section>
   );
