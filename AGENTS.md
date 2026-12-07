@@ -48,7 +48,7 @@ dist/chrome
 
 ## Current work
 
-Hot Tab v0.2.0: screenshot throttle/clipboard, toolbar menu, split view, theme presets. See `README.md`.
+Hot Tab v0.2.1: release hygiene (manifest sync, CHANGELOG, tag release workflow, split/search tests). See `CHANGELOG.md`.
 
 ## Learned preferences
 

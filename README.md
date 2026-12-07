@@ -21,7 +21,7 @@ Scaffolded with [`@involvex/magic-pwa`](https://www.npmjs.com/package/@involvex/
 
 Ad blocking is **not** part of this extension (Chrome single-purpose + MV3 limits). Use a dedicated blocker if you need one.
 
-## Features (v1)
+## Features
 
 - Widgets: search, clock, speed dial, notes (show/hide, reorder, size S/M/L)
 - Theme presets: Default, Hacker, Paper, Midnight, plus light / dark / system, accent, gradient / solid / image URL, font scale
@@ -51,6 +51,7 @@ bun run dev:web          # PWA on :5173
 bun run build            # web + chrome
 bun run build:web
 bun run build:chrome
+bun run test             # unit tests under packages/ui
 ```
 
 ## Load the extension

@@ -1,0 +1,38 @@
+# Changelog
+
+All notable changes to Hot Tab are documented in this file.
+
+## [0.2.1] - 2026-12-07
+
+### Changed
+
+- Synced source `apps/browser/manifest.json` version with package / magic-pwa config (was stuck on 0.1.0).
+
+### Added
+
+- Root `CHANGELOG.md` and a tag-triggered GitHub Actions release that attaches a `dist/chrome` zip.
+- Unit tests for split-view feature detection and the split search path.
+
+## [0.2.0] - 2026-12-05
+
+### Added
+
+- Toolbar context menu: screenshot, copy to clipboard, split with new Hot Tab (Chrome 155+), open settings.
+- Optional setting to copy screenshots to the clipboard instead of opening a save dialog.
+- Split view actions for search and speed dial when `chrome.tabs.createSplit` is available.
+- Theme presets: Default, Hacker, Paper, Midnight.
+
+### Fixed
+
+- Full-page screenshot throttle (~500ms) and clearer feedback when capture is blocked or hits the slice cap.
+
+## [0.1.0] - 2026-12-05
+
+### Added
+
+- Shared React new tab UI as Chrome / Edge MV3 extension and PWA.
+- Widgets: search, clock, speed dial, notes (show/hide, reorder, size S/M/L).
+- Theme: light / dark / system, accent, gradient / solid / image URL, font scale.
+- Search: browser default via `chrome.search`, plus DuckDuckGo, Brave, Ecosia, and custom `{query}` templates.
+- Settings export / import (JSON).
+- Full-page screenshot via hotkey and toolbar (stitched viewport captures).
