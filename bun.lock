@@ -5,7 +5,7 @@
     "": {
       "name": "hot-tab-scaffold",
       "devDependencies": {
-        "@involvex/magic-pwa": "^0.7.1",
+        "@involvex/magic-pwa": "^0.9.2",
         "@types/node": "^26.6.11",
         "@types/react": "^19.3.3",
         "@types/react-dom": "^19.3.0",
@@ -14,12 +14,12 @@
     },
     "apps/browser": {
       "name": "@hot-tab/browser",
-      "version": "0.1.0",
+      "version": "0.2.1",
       "dependencies": {
         "@hot-tab/ui": "workspace:*",
       },
       "devDependencies": {
-        "@types/chrome": "^0.3.9",
+        "@types/chrome": "^0.3.10",
         "@types/node": "^26.6.11",
         "@types/react": "^19.1.2",
         "@types/react-dom": "^19.1.2",
@@ -30,7 +30,7 @@
     },
     "apps/web": {
       "name": "@hot-tab/web",
-      "version": "0.1.0",
+      "version": "0.2.1",
       "dependencies": {
         "@hot-tab/ui": "workspace:*",
       },
@@ -46,13 +46,13 @@
     },
     "packages/ui": {
       "name": "@hot-tab/ui",
-      "version": "0.1.0",
+      "version": "0.2.1",
       "dependencies": {
         "react": "^19.3.0",
         "react-dom": "^19.3.0",
       },
       "devDependencies": {
-        "@types/chrome": "^0.3.9",
+        "@types/chrome": "^0.3.10",
         "@types/react": "^19.3.3",
         "@types/react-dom": "^19.3.0",
         "typescript": "^5.9.3",
@@ -254,9 +254,9 @@
 
     "@hot-tab/web": ["@hot-tab/web@workspace:apps/web"],
 
-    "@involvex/magic-pwa": ["@involvex/magic-pwa@0.7.1", "", { "dependencies": { "@clack/prompts": "^0.11.0", "@involvex/magic-pwa-core": "0.7.1", "picocolors": "^1.1.1" }, "bin": { "magic-pwa": "bin/magic-pwa.js" } }, "sha512-zIW5BdmOXEfJFBQ07l3TnT6X0fNT7Xn3Raab48dPyZT6rNd/b7LdQeaAZRjA2ubRPL7owGE9DSVUGZ7O9dHKlQ=="],
+    "@involvex/magic-pwa": ["@involvex/magic-pwa@0.9.2", "", { "dependencies": { "@clack/prompts": "^0.11.0", "@involvex/magic-pwa-core": "0.9.2", "picocolors": "^1.1.1" }, "bin": { "magic-pwa": "bin/magic-pwa.js" } }, "sha512-EGC0AFlTr9ETPr8cxJNxMjl4HBNwrdLNS26h1IaNV7J7eemIiSp8I861P6V5eaPmmSW5uOdFf+yRaZyo3mWUsw=="],
 
-    "@involvex/magic-pwa-core": ["@involvex/magic-pwa-core@0.7.1", "", { "dependencies": { "zod": "^4.6.7" } }, "sha512-Mj82LndB6da409AlEZCWiRSTl0ST9xJVYAq5uelAaHkO495lbj4X2/qyu9ZT4DXS/EkAi2WZ4yHvULA8w33J/w=="],
+    "@involvex/magic-pwa-core": ["@involvex/magic-pwa-core@0.9.2", "", { "dependencies": { "zod": "^4.6.7" } }, "sha512-CdwU5MRn8+f14yV3yzjXf2iuANXf+tgUvAUjWIPs93qgzfVfl7kcJhPRc2qTy+YmbLHpSJ2lBS2LG23NuR1j2Q=="],
 
     "@isaacs/cliui": ["@isaacs/cliui@9.0.0", "", {}, "sha512-AokJm4tuBHillT+FpMtxQ60n8ObyXBatq7jD2/JA9dxbDDokKQm8KMht5ibGzLVU9IJDIKK4TPKgMHEYMn3lMg=="],
 
@@ -372,7 +372,7 @@
 
     "@trickfilm400/rollup-plugin-off-main-thread": ["@trickfilm400/rollup-plugin-off-main-thread@3.0.0-pre1", "", { "dependencies": { "ejs": "^3.1.10", "json5": "^2.2.3", "magic-string": "^0.30.21", "string.prototype.matchall": "^4.0.12" } }, "sha512-/67zpWDBLV+oYAEL682s1ktXL0HgqX76f6gaVGkGnVZlBbm1zd0v4Bz8MFF2GGhoX9rvfq3KSQHubFHwa6w6/Q=="],
 
-    "@types/chrome": ["@types/chrome@0.3.9", "", { "dependencies": { "@types/har-format": "*" } }, "sha512-zZP3RKBKKMOid/kHMdZ2y86bufkh4MGGXa9PE/prbqZGWW4jp+2dFVf8ztUVO9QhwCz6Dy2VYQst3pgFjy2HzQ=="],
+    "@types/chrome": ["@types/chrome@0.3.10", "", { "dependencies": { "@types/har-format": "*" } }, "sha512-hDbSZEGS5M89m2NiUliZNYjaLE9f2cKuJnjlk3gVMwtvTNvPA3xm3K8t0Pa6V5X9xsrvqJz3A5lGqUdaccoslw=="],
 
     "@types/estree": ["@types/estree@1.0.11", "", {}, "sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg=="],
 
