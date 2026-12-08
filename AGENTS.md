@@ -39,6 +39,7 @@ dist/chrome
 
 - magic-pwa `create` scaffolds a monorepo (`apps/*`, `packages/ui`), not the older `src/renderer` layout
 - Chrome builder overwrites `name`, `version`, `permissions`, `host_permissions` from config
+- Keep `bookmarks` / `topSites` on source `optional_permissions` only — never in required `chrome.permissions`
 - Suggested hotkey `Alt+Shift+S` may be rejected or remapped by Chrome — users rebind under `chrome://extensions/shortcuts`
 - `captureVisibleTab` is capped at `MAX_CAPTURE_VISIBLE_TAB_CALLS_PER_SECOND` (2); the stitch loop must throttle (~500ms) and retry once on quota errors
 - Without the `tabs` permission, `tab.url` can be missing; treat that as “switch to a normal web page”, do not add `tabs` just to read URLs
@@ -48,7 +49,7 @@ dist/chrome
 
 ## Current work
 
-Hot Tab v0.2.2: fix browser-default Split search (chrome.search NEW_TAB + createSplit, no DuckDuckGo fallback). See `CHANGELOG.md`.
+Hot Tab v0.3.0: Bookmarks + Top Sites widgets via optional permissions. See `CHANGELOG.md`.
 
 ## Learned preferences
 
@@ -65,3 +66,4 @@ Hot Tab v0.2.2: fix browser-default Split search (chrome.search NEW_TAB + create
 - Shared UI package: `@hot-tab/ui`
 - Toolbar action has no popup: left-click screenshots; `contextMenus` for clipboard / split / settings
 - Theme presets: `default`, `hacker`, `paper`, `midnight`
+- Extension-only widgets: `bookmarks`, `topSites` (optional permissions + Grant access CTA)

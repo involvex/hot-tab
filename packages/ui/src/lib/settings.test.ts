@@ -63,9 +63,36 @@ describe("normalizeSettings", () => {
       ],
     });
 
-    expect(next.widgets.map((widget) => widget.id)).toEqual(["a", "b"]);
+    expect(next.widgets.map((widget) => widget.id)).toEqual([
+      "a",
+      "b",
+      "search",
+      "speedDial",
+      "bookmarks",
+      "topSites",
+    ]);
     expect(next.widgets[0]?.visible).toBe(false);
     expect(next.widgets[1]?.visible).toBe(true);
+  });
+
+  test("appends bookmarks and topSites when upgrading older settings", () => {
+    const next = normalizeSettings({
+      widgets: [
+        { id: "search", type: "search", size: "l", visible: true, order: 0 },
+        { id: "clock", type: "clock", size: "m", visible: true, order: 1 },
+        { id: "speedDial", type: "speedDial", size: "l", visible: true, order: 2 },
+        { id: "notes", type: "notes", size: "m", visible: true, order: 3 },
+      ],
+    });
+
+    expect(next.widgets.map((widget) => widget.type)).toEqual([
+      "search",
+      "clock",
+      "speedDial",
+      "notes",
+      "bookmarks",
+      "topSites",
+    ]);
   });
 });
 

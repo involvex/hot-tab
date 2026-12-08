@@ -2,7 +2,32 @@ export type ThemeMode = "light" | "dark" | "system";
 export type ThemePreset = "default" | "hacker" | "paper" | "midnight";
 export type BackgroundType = "gradient" | "solid" | "image";
 export type WidgetSize = "s" | "m" | "l";
-export type WidgetType = "search" | "clock" | "speedDial" | "notes";
+export type WidgetType =
+  | "search"
+  | "clock"
+  | "speedDial"
+  | "notes"
+  | "bookmarks"
+  | "topSites";
+
+export const EXTENSION_ONLY_WIDGET_TYPES: readonly WidgetType[] = ["bookmarks", "topSites"];
+
+export function isExtensionOnlyWidget(type: WidgetType): boolean {
+  return EXTENSION_ONLY_WIDGET_TYPES.includes(type);
+}
+
+const VALID_WIDGET_TYPES: readonly WidgetType[] = [
+  "search",
+  "clock",
+  "speedDial",
+  "notes",
+  "bookmarks",
+  "topSites",
+];
+
+function isWidgetType(value: unknown): value is WidgetType {
+  return typeof value === "string" && (VALID_WIDGET_TYPES as readonly string[]).includes(value);
+}
 
 export type SearchProviderId = "browser" | "duckduckgo" | "brave" | "ecosia" | "custom";
 
@@ -130,6 +155,8 @@ export const DEFAULT_SETTINGS: HotTabSettings = {
     { id: "clock", type: "clock", size: "m", visible: true, order: 1 },
     { id: "speedDial", type: "speedDial", size: "l", visible: true, order: 2 },
     { id: "notes", type: "notes", size: "m", visible: true, order: 3 },
+    { id: "bookmarks", type: "bookmarks", size: "l", visible: true, order: 4 },
+    { id: "topSites", type: "topSites", size: "l", visible: true, order: 5 },
   ],
   notes: "",
   speedDial: [
@@ -215,18 +242,7 @@ export function normalizeSettings(raw: unknown): HotTabSettings {
           ? input.screenshot.copyToClipboard
           : base.screenshot.copyToClipboard,
     },
-    widgets:
-      Array.isArray(input.widgets) && input.widgets.length > 0
-        ? input.widgets
-            .map((widget, index) => ({
-              id: widget.id || createId("widget"),
-              type: widget.type,
-              size: widget.size ?? "m",
-              visible: widget.visible !== false,
-              order: typeof widget.order === "number" ? widget.order : index,
-            }))
-            .sort((a, b) => a.order - b.order)
-        : base.widgets,
+    widgets: mergeWidgetConfigs(input.widgets),
     notes: typeof input.notes === "string" ? input.notes : base.notes,
     speedDial: Array.isArray(input.speedDial)
       ? input.speedDial
@@ -242,6 +258,43 @@ export function normalizeSettings(raw: unknown): HotTabSettings {
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
+}
+
+/** Keep known widgets from import, then append any missing default types. */
+export function mergeWidgetConfigs(input: unknown): WidgetConfig[] {
+  const base = structuredClone(DEFAULT_SETTINGS.widgets);
+  if (!Array.isArray(input) || input.length === 0) {
+    return base;
+  }
+
+  const normalized: WidgetConfig[] = [];
+  for (const [index, widget] of input.entries()) {
+    if (!widget || typeof widget !== "object") continue;
+    const raw = widget as Partial<WidgetConfig>;
+    if (!isWidgetType(raw.type)) continue;
+    normalized.push({
+      id: typeof raw.id === "string" && raw.id ? raw.id : createId("widget"),
+      type: raw.type,
+      size: raw.size === "s" || raw.size === "m" || raw.size === "l" ? raw.size : "m",
+      visible: raw.visible !== false,
+      order: typeof raw.order === "number" ? raw.order : index,
+    });
+  }
+
+  if (normalized.length === 0) {
+    return base;
+  }
+
+  const present = new Set(normalized.map((widget) => widget.type));
+  let nextOrder = Math.max(...normalized.map((widget) => widget.order)) + 1;
+  for (const def of base) {
+    if (!present.has(def.type)) {
+      normalized.push({ ...def, order: nextOrder });
+      nextOrder += 1;
+    }
+  }
+
+  return normalized.sort((a, b) => a.order - b.order);
 }
 
 export function resolveBackground(settings: HotTabSettings): string {

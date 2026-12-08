@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { BookmarksWidget } from "./components/BookmarksWidget";
 import { ClockWidget } from "./components/ClockWidget";
 import { NotesWidget } from "./components/NotesWidget";
 import { SearchWidget } from "./components/SearchWidget";
 import { SettingsPanel } from "./components/SettingsPanel";
 import { SpeedDialWidget } from "./components/SpeedDialWidget";
+import { TopSitesWidget } from "./components/TopSitesWidget";
 import { isChromeExtension, platformLabel } from "./lib/platform";
 import {
   DEFAULT_SETTINGS,
+  isExtensionOnlyWidget,
   resolveBackground,
   type HotTabSettings,
   type SearchProviderId,
@@ -72,6 +75,7 @@ export default function App() {
 
   const visibleWidgets = [...settings.widgets]
     .filter((widget) => widget.visible)
+    .filter((widget) => isChromeExtension() || !isExtensionOnlyWidget(widget.type))
     .sort((a, b) => a.order - b.order);
 
   const presetClass = settings.theme.preset !== "default" ? `preset-${settings.theme.preset}` : "";
@@ -135,6 +139,8 @@ export default function App() {
                 onChange={(notes) => setSettings((current) => ({ ...current, notes }))}
               />
             ) : null}
+            {widget.type === "bookmarks" ? <BookmarksWidget /> : null}
+            {widget.type === "topSites" ? <TopSitesWidget /> : null}
           </div>
         ))}
       </main>

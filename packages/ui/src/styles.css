@@ -351,6 +351,12 @@ a {
   padding: 0.28rem 0.4rem;
 }
 
+.permission-cta {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+
 .footer {
   margin-top: auto;
   border-radius: 1rem;

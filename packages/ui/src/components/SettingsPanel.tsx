@@ -4,6 +4,7 @@ import {
   SEARCH_PROVIDERS,
   THEME_PRESETS,
   applyThemePreset,
+  isExtensionOnlyWidget,
   type BackgroundType,
   type HotTabSettings,
   type ThemeMode,
@@ -281,6 +282,7 @@ export function SettingsPanel({ open, settings, onClose, onChange }: Props) {
           <h3>Widgets</h3>
           <ul className="widget-list">
             {[...settings.widgets]
+              .filter((widget) => isChromeExtension() || !isExtensionOnlyWidget(widget.type))
               .sort((a, b) => a.order - b.order)
               .map((widget) => (
                 <li key={widget.id} className="widget-list-item">
@@ -357,6 +359,10 @@ function labelForWidget(type: WidgetConfig["type"]): string {
       return "Speed dial";
     case "notes":
       return "Notes";
+    case "bookmarks":
+      return "Bookmarks";
+    case "topSites":
+      return "Top sites";
     default: {
       const _exhaustive: never = type;
       return _exhaustive;

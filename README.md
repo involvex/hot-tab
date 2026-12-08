@@ -23,14 +23,15 @@ Ad blocking is **not** part of this extension (Chrome single-purpose + MV3 limit
 
 ## Features
 
-- Widgets: search, clock, speed dial, notes (show/hide, reorder, size S/M/L)
+- Widgets: search, clock, speed dial, notes, plus extension-only bookmarks and top sites (show/hide, reorder, size S/M/L)
 - Theme presets: Default, Hacker, Paper, Midnight, plus light / dark / system, accent, gradient / solid / image URL, font scale
 - Search: browser default via `chrome.search` in the extension; DuckDuckGo, Brave, Ecosia, or a custom `{query}` template
 - Settings export / import (JSON) so the PWA and extension can share the same layout
 - Full-page screenshot of the active tab (stitched viewport captures; blocked on `chrome://`, Web Store, and extension pages)
 - Toolbar icon menu: screenshot, copy to clipboard, split with new Hot Tab (Chrome 155+), open settings
 - Optional setting to copy screenshots to the clipboard instead of opening a save dialog
-- Split view actions for search and speed dial when the browser exposes `chrome.tabs.createSplit`
+- Split view actions for search, speed dial, bookmarks, and top sites when the browser exposes `chrome.tabs.createSplit`
+- Bookmarks and top sites request optional Chrome permissions only when you click **Grant access**
 
 ## Layout
 

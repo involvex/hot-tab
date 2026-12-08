@@ -2,6 +2,15 @@
 
 All notable changes to Hot Tab are documented in this file.
 
+## [0.3.0] - 2026-12-09
+
+### Added
+
+- Bookmarks widget (bookmark bar links) behind optional `bookmarks` permission.
+- Top sites widget behind optional `topSites` permission.
+- Grant-access CTA per widget; Split actions when `chrome.tabs.createSplit` is available.
+- Older settings imports append the new widgets without wiping layout.
+
 ## [0.2.2] - 2026-12-08
 
 ### Fixed
