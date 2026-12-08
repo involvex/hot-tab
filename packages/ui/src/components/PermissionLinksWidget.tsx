@@ -15,13 +15,7 @@ type Props = {
   load: () => Promise<ChromeLink[]>;
 };
 
-export function PermissionLinksWidget({
-  title,
-  permission,
-  grantHint,
-  emptyHint,
-  load,
-}: Props) {
+export function PermissionLinksWidget({ title, permission, grantHint, emptyHint, load }: Props) {
   const [granted, setGranted] = useState<boolean | null>(null);
   const [links, setLinks] = useState<ChromeLink[]>([]);
   const [loading, setLoading] = useState(false);
