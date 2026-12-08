@@ -29,3 +29,22 @@ export async function openUrlInSplit(url: string): Promise<boolean> {
     return false;
   }
 }
+
+/** Pair `sourceTabId` with the current active tab via `createSplit`. */
+export async function splitWithActiveTab(sourceTabId: number): Promise<boolean> {
+  if (!supportsSplitView()) return false;
+
+  const createSplit = (chrome.tabs as TabsWithSplit).createSplit;
+  if (!createSplit) return false;
+
+  const [active] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (!active?.id || active.id === sourceTabId) return false;
+
+  try {
+    await createSplit([sourceTabId, active.id]);
+    return true;
+  } catch (error) {
+    console.warn("[Hot Tab] Split view create failed", error);
+    return false;
+  }
+}

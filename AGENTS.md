@@ -48,7 +48,7 @@ dist/chrome
 
 ## Current work
 
-Hot Tab v0.2.1: release hygiene (manifest sync, CHANGELOG, tag release workflow, split/search tests). See `CHANGELOG.md`.
+Hot Tab v0.2.2: fix browser-default Split search (chrome.search NEW_TAB + createSplit, no DuckDuckGo fallback). See `CHANGELOG.md`.
 
 ## Learned preferences
 

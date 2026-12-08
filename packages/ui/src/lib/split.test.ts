@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { openUrlInSplit, supportsSplitView } from "./split";
+import { openUrlInSplit, splitWithActiveTab, supportsSplitView } from "./split";
 
 type ChromeStub = {
   runtime?: { id?: string };
@@ -98,5 +98,38 @@ describe("openUrlInSplit", () => {
       },
     });
     expect(await openUrlInSplit("https://example.test")).toBe(false);
+  });
+});
+
+describe("splitWithActiveTab", () => {
+  test("pairs the source tab with the current active tab", async () => {
+    const pairs: Array<[number, number]> = [];
+    setChrome({
+      runtime: { id: "hot-tab-test" },
+      tabs: {
+        createSplit: async (tabIds) => {
+          pairs.push(tabIds);
+          return 3;
+        },
+        query: async () => [{ id: 8 } as chrome.tabs.Tab],
+      },
+    });
+
+    expect(await splitWithActiveTab(7)).toBe(true);
+    expect(pairs).toEqual([[7, 8]]);
+  });
+
+  test("returns false when the active tab is the source tab", async () => {
+    setChrome({
+      runtime: { id: "hot-tab-test" },
+      tabs: {
+        createSplit: async () => {
+          throw new Error("should not split the same tab");
+        },
+        query: async () => [{ id: 7 } as chrome.tabs.Tab],
+      },
+    });
+
+    expect(await splitWithActiveTab(7)).toBe(false);
   });
 });

@@ -6,7 +6,7 @@ export default defineConfig({
   appId: "com.involvex.hottab",
   description: "Relax in your browser – custom new tab, hotkeys & full-page screenshots.",
   author: "Involvex <dev@involvex.com>",
-  version: "0.2.1",
+  version: "0.2.2",
   template: "blank",
   targets: {
     web: true,

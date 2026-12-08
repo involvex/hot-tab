@@ -2,6 +2,12 @@
 
 All notable changes to Hot Tab are documented in this file.
 
+## [0.2.2] - 2026-12-08
+
+### Fixed
+
+- Split search with the browser-default provider now opens Chrome Search in a new tab and pairs it with `createSplit`, instead of silently navigating to DuckDuckGo.
+
 ## [0.2.1] - 2026-12-07
 
 ### Changed
