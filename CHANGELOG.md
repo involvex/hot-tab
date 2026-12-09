@@ -2,6 +2,18 @@
 
 All notable changes to Hot Tab are documented in this file.
 
+## [0.3.1] - 2026-12-09
+
+### Fixed
+
+- Screenshot settings are extension-only (hidden on PWA), matching Split view.
+- Invalid or extension-only `browser` search providers are sanitized in `normalizeSettings` (PWA maps `browser` → DuckDuckGo), so load/import no longer relies on an App-side remap.
+- Customize now sets `#settings`, matching the toolbar deep link.
+
+### Removed
+
+- Unused Expo `bridge.ts` scaffold.
+
 ## [0.3.0] - 2026-12-09
 
 ### Added

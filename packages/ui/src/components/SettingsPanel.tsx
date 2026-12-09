@@ -231,35 +231,35 @@ export function SettingsPanel({ open, settings, onClose, onChange }: Props) {
           )}
         </section>
 
-        <section className="settings-section">
-          <h3>Screenshot</h3>
-          <label className="checkbox">
-            <input
-              type="checkbox"
-              checked={settings.screenshot.copyToClipboard}
-              onChange={(event) =>
-                onChange({
-                  ...settings,
-                  screenshot: {
-                    ...settings.screenshot,
-                    copyToClipboard: event.target.checked,
-                  },
-                })
-              }
-            />
-            <span>Copy full-page screenshots to the clipboard</span>
-          </label>
-          <p className="hint">
-            When enabled, captures skip the save dialog and copy a PNG instead. Right-click the
-            toolbar icon for one-shot clipboard capture.
-          </p>
-          {isChromeExtension() ? (
+        {isChromeExtension() ? (
+          <section className="settings-section">
+            <h3>Screenshot</h3>
+            <label className="checkbox">
+              <input
+                type="checkbox"
+                checked={settings.screenshot.copyToClipboard}
+                onChange={(event) =>
+                  onChange({
+                    ...settings,
+                    screenshot: {
+                      ...settings.screenshot,
+                      copyToClipboard: event.target.checked,
+                    },
+                  })
+                }
+              />
+              <span>Copy full-page screenshots to the clipboard</span>
+            </label>
+            <p className="hint">
+              When enabled, captures skip the save dialog and copy a PNG instead. Right-click the
+              toolbar icon for one-shot clipboard capture.
+            </p>
             <p className="hint">
               Suggested shortcut: Alt+Shift+S. Rebind it under{" "}
               <code>chrome://extensions/shortcuts</code>.
             </p>
-          ) : null}
-        </section>
+          </section>
+        ) : null}
 
         {isChromeExtension() ? (
           <section className="settings-section">

@@ -26,14 +26,7 @@ export default function App() {
 
   useEffect(() => {
     void loadSettings().then((loaded) => {
-      const next =
-        !isChromeExtension() && loaded.search.providerId === "browser"
-          ? {
-              ...loaded,
-              search: { ...loaded.search, providerId: "duckduckgo" as const },
-            }
-          : loaded;
-      setSettings(next);
+      setSettings(loaded);
       setReady(true);
     });
   }, []);
@@ -91,6 +84,17 @@ export default function App() {
     }));
   }
 
+  function openSettings() {
+    setSettingsOpen(true);
+    if (window.location.hash !== "#settings") {
+      history.replaceState(
+        null,
+        "",
+        `${window.location.pathname}${window.location.search}#settings`,
+      );
+    }
+  }
+
   function closeSettings() {
     setSettingsOpen(false);
     if (window.location.hash === "#settings") {
@@ -110,7 +114,7 @@ export default function App() {
         </div>
         <div className="topbar-actions">
           <span className="pill">{platformLabel()}</span>
-          <button type="button" className="btn" onClick={() => setSettingsOpen(true)}>
+          <button type="button" className="btn" onClick={openSettings}>
             Customize
           </button>
         </div>

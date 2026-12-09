@@ -49,7 +49,7 @@ dist/chrome
 
 ## Current work
 
-Hot Tab v0.3.0: Bookmarks + Top Sites widgets via optional permissions. See `CHANGELOG.md`.
+Hot Tab v0.3.1: settings hygiene (PWA screenshot gate, provider sanitize, `#settings` deep link, drop unused bridge). See `CHANGELOG.md`.
 
 ## Learned preferences
 

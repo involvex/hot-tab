@@ -1,3 +1,5 @@
+import { isChromeExtension } from "./platform";
+
 export type ThemeMode = "light" | "dark" | "system";
 export type ThemePreset = "default" | "hacker" | "paper" | "midnight";
 export type BackgroundType = "gradient" | "solid" | "image";
@@ -190,7 +192,7 @@ export function applyThemePreset(settings: HotTabSettings, preset: ThemePreset):
 
 export function normalizeSettings(raw: unknown): HotTabSettings {
   if (!raw || typeof raw !== "object") {
-    return structuredClone(DEFAULT_SETTINGS);
+    return sanitizeForPlatform(structuredClone(DEFAULT_SETTINGS));
   }
 
   const input = raw as Partial<HotTabSettings> & {
@@ -223,11 +225,11 @@ export function normalizeSettings(raw: unknown): HotTabSettings {
     };
   }
 
-  return {
+  return sanitizeForPlatform({
     version: 1,
     theme,
     search: {
-      providerId: input.search?.providerId ?? base.search.providerId,
+      providerId: resolveProviderId(input.search?.providerId),
       customTemplate: input.search?.customTemplate ?? base.search.customTemplate,
     },
     screenshot: {
@@ -247,7 +249,23 @@ export function normalizeSettings(raw: unknown): HotTabSettings {
             url: item.url,
           }))
       : base.speedDial,
-  };
+  });
+}
+
+function resolveProviderId(raw: unknown): SearchProviderId {
+  const match = SEARCH_PROVIDERS.find((provider) => provider.id === raw);
+  return match?.id ?? DEFAULT_SETTINGS.search.providerId;
+}
+
+/** Clamp extension-only search providers when running outside Chrome. */
+function sanitizeForPlatform(settings: HotTabSettings): HotTabSettings {
+  if (settings.search.providerId === "browser" && !isChromeExtension()) {
+    return {
+      ...settings,
+      search: { ...settings.search, providerId: "duckduckgo" },
+    };
+  }
+  return settings;
 }
 
 function clamp(value: number, min: number, max: number): number {
