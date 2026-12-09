@@ -12,7 +12,7 @@ All notable changes to Hot Tab are documented in this file.
 ### Changed
 
 - Extension still mirrors the full settings blob in `chrome.storage.local`; notes, speed dial content, screenshot prefs, and `data:` backgrounds remain local-only.
-- Sync writes are debounced to respect Chrome sync write quotas.
+- Sync writes are debounced to respect Chrome sync write quotas. Payload size is measured in UTF-8 bytes, and a failed sync read keeps local settings with a Settings hint.
 
 ## [0.4.0] - 2026-12-09
 

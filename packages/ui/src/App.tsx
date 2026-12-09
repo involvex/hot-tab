@@ -16,6 +16,7 @@ import {
 } from "./lib/settings";
 import {
   applySyncSubset,
+  getLastSyncWriteError,
   loadSettings,
   saveSettings,
   subscribeSyncSettings,
@@ -34,6 +35,7 @@ export default function App() {
   useEffect(() => {
     void loadSettings().then((loaded) => {
       setSettings(loaded);
+      setSyncError(getLastSyncWriteError());
       setReady(true);
     });
   }, []);
