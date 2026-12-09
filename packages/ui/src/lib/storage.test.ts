@@ -6,6 +6,8 @@ import {
   SYNC_STORAGE_KEY,
   applySyncSubset,
   flushPendingSyncWrite,
+  getLastSyncWriteError,
+  isOwnSyncWrite,
   loadSettings,
   resetSyncWriteStateForTests,
   saveSettings,
@@ -224,5 +226,89 @@ describe("loadSettings / saveSettings", () => {
     expect(loaded.theme.accent).toBe("#222222");
     expect(loaded.theme.mode).toBe("light");
     expect(loaded.notesById.notes).toBe("local only");
+  });
+
+  test("sync read failure keeps local settings and records an error", async () => {
+    const localSettings: HotTabSettings = {
+      ...DEFAULT_SETTINGS,
+      theme: { ...DEFAULT_SETTINGS.theme, accent: "#111111" },
+    };
+    const local = memoryArea({ [STORAGE_KEY]: localSettings });
+    const sync: StorageArea = {
+      async get() {
+        throw new Error("sync disabled");
+      },
+      async set() {
+        throw new Error("sync disabled");
+      },
+    };
+    const warnings: unknown[][] = [];
+    const originalWarn = console.warn;
+    console.warn = (...args: unknown[]) => {
+      warnings.push(args);
+    };
+    setChrome({
+      runtime: { id: "hot-tab-test" },
+      storage: { local, sync },
+    });
+
+    try {
+      const loaded = await loadSettings();
+      expect(loaded.theme.accent).toBe("#111111");
+      expect(getLastSyncWriteError()).toBe(
+        "Could not read Chrome Sync. Showing this device's settings.",
+      );
+      expect(warnings.length).toBe(1);
+    } finally {
+      console.warn = originalWarn;
+    }
+  });
+
+  test("rejects a payload that fits in UTF-16 length but exceeds the UTF-8 byte quota", async () => {
+    const local = memoryArea();
+    const sync = memoryArea();
+    setChrome({
+      runtime: { id: "hot-tab-test" },
+      storage: { local, sync },
+    });
+
+    // Each emoji is 2 UTF-16 code units and 4 UTF-8 bytes, so string length
+    // stays under the old char cap while the encoded payload does not.
+    await saveSettings({
+      ...DEFAULT_SETTINGS,
+      search: {
+        providerId: "duckduckgo",
+        customTemplate: `https://example.com/?q={query}${"😀".repeat(2000)}`,
+      },
+    });
+    await flushPendingSyncWrite();
+
+    expect(sync.data[SYNC_STORAGE_KEY]).toBeUndefined();
+    expect(getLastSyncWriteError()).toBe("Chrome Sync quota exceeded for layout/theme payload.");
+  });
+
+  test("treats a reordered copy of the last sync write as our own", async () => {
+    const local = memoryArea();
+    const sync = memoryArea();
+    setChrome({
+      runtime: { id: "hot-tab-test" },
+      storage: { local, sync },
+    });
+
+    await saveSettings({
+      ...DEFAULT_SETTINGS,
+      theme: { ...DEFAULT_SETTINGS.theme, accent: "#00ffaa" },
+    });
+    await flushPendingSyncWrite();
+
+    const stored = sync.data[SYNC_STORAGE_KEY] as Record<string, unknown>;
+    const reordered = {
+      widgets: stored.widgets,
+      search: stored.search,
+      theme: stored.theme,
+      version: stored.version,
+    };
+    expect(isOwnSyncWrite(reordered)).toBe(true);
+    expect(isOwnSyncWrite({ ...reordered, version: 1 })).toBe(false);
   });
 });

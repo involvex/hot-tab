@@ -12,7 +12,8 @@ export const SYNC_STORAGE_KEY = "hot-tab.settings.sync";
 /** Chrome sync per-item quota is 8 KB; keep background URLs well under that. */
 export const MAX_SYNC_BACKGROUND_CHARS = 2048;
 const SYNC_WRITE_DEBOUNCE_MS = 400;
-const MAX_SYNC_PAYLOAD_CHARS = 7800;
+/** Stay under Chrome's 8,192-byte per-item quota (UTF-8, not UTF-16 code units). */
+const MAX_SYNC_PAYLOAD_BYTES = 7800;
 
 export type SyncSubset = {
   version: 2;
@@ -112,10 +113,35 @@ export function getLastSyncWriteError(): string | undefined {
 export function isOwnSyncWrite(subset: unknown): boolean {
   if (subset == null || lastWrittenSyncJson == null) return false;
   try {
-    return JSON.stringify(subset) === lastWrittenSyncJson;
+    return canonicalJson(subset) === lastWrittenSyncJson;
   } catch {
     return false;
   }
+}
+
+/** UTF-8 byte length. Chrome Sync's per-item quota is 8,192 bytes. */
+function utf8ByteLength(value: string): number {
+  return new TextEncoder().encode(value).length;
+}
+
+/** Stable key order so echo detection still matches after Chrome round-trips the object. */
+function canonicalJson(value: unknown): string {
+  return JSON.stringify(canonicalize(value));
+}
+
+function canonicalize(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map((item) => canonicalize(item));
+  }
+  if (value !== null && typeof value === "object") {
+    const record = value as Record<string, unknown>;
+    const sorted: Record<string, unknown> = {};
+    for (const key of Object.keys(record).sort()) {
+      sorted[key] = canonicalize(record[key]);
+    }
+    return sorted;
+  }
+  return value;
 }
 
 export function subscribeSyncWriteResult(
@@ -157,8 +183,10 @@ export async function loadSettings(): Promise<HotTabSettings> {
           if (subset) {
             settings = applySyncSubset(settings, subset);
           }
-        } catch {
-          // Sync unavailable — keep local
+        } catch (error) {
+          console.warn("Hot Tab could not read Chrome Sync; using device settings.", error);
+          lastSyncWriteError = "Could not read Chrome Sync. Showing this device's settings.";
+          notifySyncWriteListeners();
         }
       }
 
@@ -205,14 +233,14 @@ async function flushSyncWrite(): Promise<void> {
   const subset = toSyncSubset(settings);
   let json: string;
   try {
-    json = JSON.stringify(subset);
+    json = canonicalJson(subset);
   } catch {
     lastSyncWriteError = "Could not serialize Chrome Sync payload.";
     notifySyncWriteListeners();
     return;
   }
 
-  if (json.length > MAX_SYNC_PAYLOAD_CHARS) {
+  if (utf8ByteLength(json) > MAX_SYNC_PAYLOAD_BYTES) {
     lastSyncWriteError = "Chrome Sync quota exceeded for layout/theme payload.";
     notifySyncWriteListeners();
     return;
