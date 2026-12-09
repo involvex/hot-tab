@@ -25,11 +25,12 @@ import { downloadSettingsFile, importSettings } from "../lib/storage";
 type Props = {
   open: boolean;
   settings: HotTabSettings;
+  syncError?: string;
   onClose: () => void;
   onChange: (settings: HotTabSettings) => void;
 };
 
-export function SettingsPanel({ open, settings, onClose, onChange }: Props) {
+export function SettingsPanel({ open, settings, syncError, onClose, onChange }: Props) {
   if (!open) return null;
 
   const providers = SEARCH_PROVIDERS.filter(
@@ -370,6 +371,13 @@ export function SettingsPanel({ open, settings, onClose, onChange }: Props) {
 
         <section className="settings-section">
           <h3>Backup</h3>
+          {isChromeExtension() ? (
+            <p className="hint">
+              Chrome Sync shares layout, search, and theme tokens across signed-in devices. Notes,
+              speed dial content, screenshot prefs, and data: backgrounds stay on this device.
+            </p>
+          ) : null}
+          {syncError ? <p className="hint settings-sync-error">{syncError}</p> : null}
           <div className="row-actions">
             <button type="button" className="btn" onClick={() => downloadSettingsFile(settings)}>
               Export JSON

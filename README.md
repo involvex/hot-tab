@@ -27,6 +27,7 @@ Ad blocking is **not** part of this extension (Chrome single-purpose + MV3 limit
 - Theme presets: Default, Hacker, Paper, Midnight, plus light / dark / system, accent, gradient / solid / image URL, font scale
 - Search: browser default via `chrome.search` in the extension; DuckDuckGo, Brave, Ecosia, or a custom `{query}` template
 - Settings export / import (JSON) so the PWA and extension can share the same layout
+- Chrome Sync (extension): layout, search, and theme tokens follow your signed-in profile; notes, speed dial content, screenshot prefs, and data: backgrounds stay on-device
 - Full-page screenshot of the active tab (stitched viewport captures; blocked on `chrome://`, Web Store, and extension pages)
 - Toolbar icon menu: screenshot, copy to clipboard, split with new Hot Tab (Chrome 155+), open settings
 - Optional setting to copy screenshots to the clipboard instead of opening a save dialog

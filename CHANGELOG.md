@@ -2,6 +2,18 @@
 
 All notable changes to Hot Tab are documented in this file.
 
+## [0.5.0] - 2026-12-09
+
+### Added
+
+- Chrome profile sync via `chrome.storage.sync` for layout, search provider, and theme tokens.
+- Settings Backup hint explaining what syncs vs what stays on-device; soft error if a sync write fails.
+
+### Changed
+
+- Extension still mirrors the full settings blob in `chrome.storage.local`; notes, speed dial content, screenshot prefs, and `data:` backgrounds remain local-only.
+- Sync writes are debounced to respect Chrome sync write quotas.
+
 ## [0.4.0] - 2026-12-09
 
 ### Added
