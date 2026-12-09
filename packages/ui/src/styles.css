@@ -423,6 +423,10 @@ a {
   font-size: 0.88rem;
 }
 
+.settings-sync-error {
+  color: #f87171;
+}
+
 .widget-list {
   list-style: none;
   margin: 0;

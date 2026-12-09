@@ -32,7 +32,7 @@ dist/chrome
 - Extension permissions live in `magic-pwa.config.ts` → `chrome.permissions` (builder overwrites manifest permissions on build)
 - New tab override: `chrome_url_overrides.newtab` → `index.html`
 - Search: use `chrome.search.query` for browser default; do not set `chrome_settings_overrides`
-- Settings are local (`chrome.storage.local` / `localStorage`); no accounts
+- Settings: full blob in `chrome.storage.local` / `localStorage`; extension also syncs layout/search/theme tokens via `chrome.storage.sync` (notes, speed dial, screenshot, `data:` backgrounds stay local); no app accounts
 - Screenshot: `activeTab` + `scripting` + offscreen stitch; no `debugger`, no permanent `<all_urls>`
 
 ## Gotchas
@@ -49,7 +49,7 @@ dist/chrome
 
 ## Current work
 
-Hot Tab v0.4.0: Custom dashboard — multi-instance notes/speed dial (`notesById` / `speedDialById`, settings v2). See `CHANGELOG.md`.
+Hot Tab v0.5.0: Chrome profile sync — `chrome.storage.sync` for layout / search / theme tokens. See `CHANGELOG.md`.
 
 ## Learned preferences
 
@@ -68,3 +68,4 @@ Hot Tab v0.4.0: Custom dashboard — multi-instance notes/speed dial (`notesById
 - Theme presets: `default`, `hacker`, `paper`, `midnight`
 - Extension-only widgets: `bookmarks`, `topSites` (optional permissions + Grant access CTA)
 - Multi-instance widgets: `notes`, `speedDial` (cap 4); settings schema version 2 uses `notesById` / `speedDialById`
+- Sync key `hot-tab.settings.sync`; local key `hot-tab.settings`; sync subset omits notes/speedDial/screenshot and strips `data:` backgrounds

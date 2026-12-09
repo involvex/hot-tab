@@ -14,11 +14,18 @@ import {
   type HotTabSettings,
   type SearchProviderId,
 } from "./lib/settings";
-import { loadSettings, saveSettings } from "./lib/storage";
+import {
+  applySyncSubset,
+  loadSettings,
+  saveSettings,
+  subscribeSyncSettings,
+  subscribeSyncWriteResult,
+} from "./lib/storage";
 
 export default function App() {
   const [settings, setSettings] = useState<HotTabSettings>(DEFAULT_SETTINGS);
   const [ready, setReady] = useState(false);
+  const [syncError, setSyncError] = useState<string | undefined>();
   const [settingsOpen, setSettingsOpen] = useState(() => window.location.hash === "#settings");
   const [systemDark, setSystemDark] = useState(
     () => window.matchMedia("(prefers-color-scheme: dark)").matches,
@@ -35,6 +42,18 @@ export default function App() {
     if (!ready) return;
     void saveSettings(settings);
   }, [ready, settings]);
+
+  useEffect(() => {
+    return subscribeSyncWriteResult((error) => {
+      setSyncError(error);
+    });
+  }, []);
+
+  useEffect(() => {
+    return subscribeSyncSettings((subset) => {
+      setSettings((current) => applySyncSubset(current, subset));
+    });
+  }, []);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
@@ -166,6 +185,7 @@ export default function App() {
       <SettingsPanel
         open={settingsOpen}
         settings={settings}
+        syncError={syncError}
         onClose={closeSettings}
         onChange={patchSettings}
       />
