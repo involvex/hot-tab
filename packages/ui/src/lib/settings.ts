@@ -7,9 +7,19 @@ export type WidgetSize = "s" | "m" | "l";
 export type WidgetType = "search" | "clock" | "speedDial" | "notes" | "bookmarks" | "topSites";
 
 export const EXTENSION_ONLY_WIDGET_TYPES: readonly WidgetType[] = ["bookmarks", "topSites"];
+export const MULTI_INSTANCE_WIDGET_TYPES: readonly WidgetType[] = ["notes", "speedDial"];
+export const MAX_INSTANCES_PER_MULTI_TYPE = 4;
 
 export function isExtensionOnlyWidget(type: WidgetType): boolean {
   return EXTENSION_ONLY_WIDGET_TYPES.includes(type);
+}
+
+export function isMultiInstanceWidget(type: WidgetType): boolean {
+  return MULTI_INSTANCE_WIDGET_TYPES.includes(type);
+}
+
+export function maxInstancesForType(type: WidgetType): number {
+  return isMultiInstanceWidget(type) ? MAX_INSTANCES_PER_MULTI_TYPE : 1;
 }
 
 const VALID_WIDGET_TYPES: readonly WidgetType[] = [
@@ -42,7 +52,7 @@ export type WidgetConfig = {
 };
 
 export type HotTabSettings = {
-  version: 1;
+  version: 2;
   theme: {
     preset: ThemePreset;
     mode: ThemeMode;
@@ -59,8 +69,18 @@ export type HotTabSettings = {
     copyToClipboard: boolean;
   };
   widgets: WidgetConfig[];
-  notes: string;
-  speedDial: SpeedDialLink[];
+  notesById: Record<string, string>;
+  speedDialById: Record<string, SpeedDialLink[]>;
+};
+
+/** Legacy v1 shape still accepted by normalizeSettings. */
+type LegacySettingsInput = Partial<HotTabSettings> & {
+  theme?: Partial<HotTabSettings["theme"]>;
+  screenshot?: Partial<HotTabSettings["screenshot"]>;
+  notes?: string;
+  speedDial?: SpeedDialLink[];
+  notesById?: Record<string, string>;
+  speedDialById?: Record<string, SpeedDialLink[]>;
 };
 
 export const SEARCH_PROVIDERS: Array<{
@@ -129,8 +149,14 @@ export const THEME_PRESETS: Record<
   },
 };
 
+const DEFAULT_SPEED_DIAL: SpeedDialLink[] = [
+  { id: "mdn", title: "MDN", url: "https://developer.mozilla.org/" },
+  { id: "github", title: "GitHub", url: "https://github.com/" },
+  { id: "wikipedia", title: "Wikipedia", url: "https://wikipedia.org/" },
+];
+
 export const DEFAULT_SETTINGS: HotTabSettings = {
-  version: 1,
+  version: 2,
   theme: {
     preset: "default",
     mode: "system",
@@ -154,12 +180,8 @@ export const DEFAULT_SETTINGS: HotTabSettings = {
     { id: "bookmarks", type: "bookmarks", size: "l", visible: true, order: 4 },
     { id: "topSites", type: "topSites", size: "l", visible: true, order: 5 },
   ],
-  notes: "",
-  speedDial: [
-    { id: "mdn", title: "MDN", url: "https://developer.mozilla.org/" },
-    { id: "github", title: "GitHub", url: "https://github.com/" },
-    { id: "wikipedia", title: "Wikipedia", url: "https://wikipedia.org/" },
-  ],
+  notesById: { notes: "" },
+  speedDialById: { speedDial: structuredClone(DEFAULT_SPEED_DIAL) },
 };
 
 const PRESET_IDS: ThemePreset[] = ["default", "hacker", "paper", "midnight"];
@@ -190,15 +212,98 @@ export function applyThemePreset(settings: HotTabSettings, preset: ThemePreset):
   };
 }
 
+export function canAddWidget(settings: HotTabSettings, type: WidgetType): boolean {
+  if (isExtensionOnlyWidget(type) && !isChromeExtension()) return false;
+  const count = settings.widgets.filter((widget) => widget.type === type).length;
+  return count < maxInstancesForType(type);
+}
+
+export function addWidgetInstance(settings: HotTabSettings, type: WidgetType): HotTabSettings {
+  if (!canAddWidget(settings, type)) return settings;
+
+  const id = createId(type);
+  const order =
+    settings.widgets.length === 0
+      ? 0
+      : Math.max(...settings.widgets.map((widget) => widget.order)) + 1;
+  const size: WidgetSize = type === "clock" || type === "notes" ? "m" : "l";
+
+  const next: HotTabSettings = {
+    ...settings,
+    widgets: [...settings.widgets, { id, type, size, visible: true, order }],
+    notesById: { ...settings.notesById },
+    speedDialById: { ...settings.speedDialById },
+  };
+
+  if (type === "notes") {
+    next.notesById[id] = "";
+  }
+  if (type === "speedDial") {
+    next.speedDialById[id] = [];
+  }
+
+  return next;
+}
+
+export function removeWidgetInstance(settings: HotTabSettings, id: string): HotTabSettings {
+  if (!settings.widgets.some((widget) => widget.id === id)) return settings;
+
+  const widgets = settings.widgets
+    .filter((widget) => widget.id !== id)
+    .sort((a, b) => a.order - b.order)
+    .map((widget, order) => ({ ...widget, order }));
+
+  const notesById = { ...settings.notesById };
+  const speedDialById = { ...settings.speedDialById };
+  delete notesById[id];
+  delete speedDialById[id];
+
+  return {
+    ...settings,
+    widgets,
+    notesById,
+    speedDialById,
+  };
+}
+
+export function labelForWidgetType(type: WidgetType): string {
+  switch (type) {
+    case "search":
+      return "Search";
+    case "clock":
+      return "Clock";
+    case "speedDial":
+      return "Speed dial";
+    case "notes":
+      return "Notes";
+    case "bookmarks":
+      return "Bookmarks";
+    case "topSites":
+      return "Top sites";
+    default: {
+      const _exhaustive: never = type;
+      return _exhaustive;
+    }
+  }
+}
+
+/** Distinguish duplicates as “Notes”, “Notes 2”, … */
+export function labelForWidgetInstance(widgets: WidgetConfig[], widget: WidgetConfig): string {
+  const base = labelForWidgetType(widget.type);
+  const same = [...widgets]
+    .filter((entry) => entry.type === widget.type)
+    .sort((a, b) => a.order - b.order);
+  if (same.length <= 1) return base;
+  const index = same.findIndex((entry) => entry.id === widget.id);
+  return index <= 0 ? base : `${base} ${index + 1}`;
+}
+
 export function normalizeSettings(raw: unknown): HotTabSettings {
   if (!raw || typeof raw !== "object") {
     return sanitizeForPlatform(structuredClone(DEFAULT_SETTINGS));
   }
 
-  const input = raw as Partial<HotTabSettings> & {
-    theme?: Partial<HotTabSettings["theme"]>;
-    screenshot?: Partial<HotTabSettings["screenshot"]>;
-  };
+  const input = raw as LegacySettingsInput;
   const base = structuredClone(DEFAULT_SETTINGS);
   const preset =
     input.theme?.preset && PRESET_IDS.includes(input.theme.preset)
@@ -225,8 +330,10 @@ export function normalizeSettings(raw: unknown): HotTabSettings {
     };
   }
 
+  const widgets = mergeWidgetConfigs(input.widgets);
+
   return sanitizeForPlatform({
-    version: 1,
+    version: 2,
     theme,
     search: {
       providerId: resolveProviderId(input.search?.providerId),
@@ -238,17 +345,9 @@ export function normalizeSettings(raw: unknown): HotTabSettings {
           ? input.screenshot.copyToClipboard
           : base.screenshot.copyToClipboard,
     },
-    widgets: mergeWidgetConfigs(input.widgets),
-    notes: typeof input.notes === "string" ? input.notes : base.notes,
-    speedDial: Array.isArray(input.speedDial)
-      ? input.speedDial
-          .filter((item) => item && typeof item.url === "string")
-          .map((item) => ({
-            id: item.id || createId("link"),
-            title: item.title || item.url,
-            url: item.url,
-          }))
-      : base.speedDial,
+    widgets,
+    notesById: buildNotesById(widgets, input),
+    speedDialById: buildSpeedDialById(widgets, input),
   });
 }
 
@@ -272,7 +371,72 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-/** Keep known widgets from import, then append any missing default types. */
+function normalizeSpeedDialLinks(raw: unknown): SpeedDialLink[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter(
+      (item) => item && typeof item === "object" && typeof (item as SpeedDialLink).url === "string",
+    )
+    .map((item) => {
+      const link = item as Partial<SpeedDialLink>;
+      return {
+        id: typeof link.id === "string" && link.id ? link.id : createId("link"),
+        title: link.title || link.url || "",
+        url: link.url!,
+      };
+    });
+}
+
+function buildNotesById(
+  widgets: WidgetConfig[],
+  input: LegacySettingsInput,
+): Record<string, string> {
+  const notesWidgets = widgets.filter((widget) => widget.type === "notes");
+  const incoming = input.notesById && typeof input.notesById === "object" ? input.notesById : null;
+  const legacyNotes = typeof input.notes === "string" ? input.notes : "";
+  const result: Record<string, string> = {};
+
+  for (const [index, widget] of notesWidgets.entries()) {
+    const fromMap = incoming?.[widget.id];
+    if (typeof fromMap === "string") {
+      result[widget.id] = fromMap;
+    } else if (index === 0 && !incoming) {
+      result[widget.id] = legacyNotes;
+    } else {
+      result[widget.id] = "";
+    }
+  }
+
+  return result;
+}
+
+function buildSpeedDialById(
+  widgets: WidgetConfig[],
+  input: LegacySettingsInput,
+): Record<string, SpeedDialLink[]> {
+  const dialWidgets = widgets.filter((widget) => widget.type === "speedDial");
+  const incoming =
+    input.speedDialById && typeof input.speedDialById === "object" ? input.speedDialById : null;
+  const legacyDial = Array.isArray(input.speedDial)
+    ? normalizeSpeedDialLinks(input.speedDial)
+    : structuredClone(DEFAULT_SPEED_DIAL);
+  const result: Record<string, SpeedDialLink[]> = {};
+
+  for (const [index, widget] of dialWidgets.entries()) {
+    const fromMap = incoming?.[widget.id];
+    if (Array.isArray(fromMap)) {
+      result[widget.id] = normalizeSpeedDialLinks(fromMap);
+    } else if (index === 0 && !incoming) {
+      result[widget.id] = legacyDial;
+    } else {
+      result[widget.id] = [];
+    }
+  }
+
+  return result;
+}
+
+/** Keep known widgets from import, collapse over-cap duplicates, append missing defaults. */
 export function mergeWidgetConfigs(input: unknown): WidgetConfig[] {
   const base = structuredClone(DEFAULT_SETTINGS.widgets);
   if (!Array.isArray(input) || input.length === 0) {
@@ -297,16 +461,26 @@ export function mergeWidgetConfigs(input: unknown): WidgetConfig[] {
     return base;
   }
 
-  const present = new Set(normalized.map((widget) => widget.type));
-  let nextOrder = Math.max(...normalized.map((widget) => widget.order)) + 1;
+  const counts = new Map<WidgetType, number>();
+  const collapsed: WidgetConfig[] = [];
+  for (const widget of normalized.sort((a, b) => a.order - b.order)) {
+    const count = counts.get(widget.type) ?? 0;
+    if (count >= maxInstancesForType(widget.type)) continue;
+    counts.set(widget.type, count + 1);
+    collapsed.push(widget);
+  }
+
+  let nextOrder =
+    collapsed.length > 0 ? Math.max(...collapsed.map((widget) => widget.order)) + 1 : 0;
   for (const def of base) {
-    if (!present.has(def.type)) {
-      normalized.push({ ...def, order: nextOrder });
+    if ((counts.get(def.type) ?? 0) === 0) {
+      collapsed.push({ ...def, order: nextOrder });
+      counts.set(def.type, 1);
       nextOrder += 1;
     }
   }
 
-  return normalized.sort((a, b) => a.order - b.order);
+  return collapsed.sort((a, b) => a.order - b.order);
 }
 
 export function resolveBackground(settings: HotTabSettings): string {

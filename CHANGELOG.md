@@ -2,6 +2,19 @@
 
 All notable changes to Hot Tab are documented in this file.
 
+## [0.4.0] - 2026-12-09
+
+### Added
+
+- Custom dashboard: add and remove widget instances from Settings.
+- Multiple Notes and Speed dial boards (up to 4 each) with independent per-instance data.
+- Settings schema `version: 2` with `notesById` / `speedDialById` maps.
+
+### Changed
+
+- Importing older v1 settings migrates global `notes` / `speedDial` onto the first matching widget instances.
+- Duplicate single-instance widgets (search, clock, bookmarks, top sites) are collapsed to one on normalize.
+
 ## [0.3.1] - 2026-12-09
 
 ### Fixed

@@ -133,14 +133,24 @@ export default function App() {
             {widget.type === "clock" ? <ClockWidget /> : null}
             {widget.type === "speedDial" ? (
               <SpeedDialWidget
-                links={settings.speedDial}
-                onChange={(speedDial) => setSettings((current) => ({ ...current, speedDial }))}
+                links={settings.speedDialById[widget.id] ?? []}
+                onChange={(links) =>
+                  setSettings((current) => ({
+                    ...current,
+                    speedDialById: { ...current.speedDialById, [widget.id]: links },
+                  }))
+                }
               />
             ) : null}
             {widget.type === "notes" ? (
               <NotesWidget
-                value={settings.notes}
-                onChange={(notes) => setSettings((current) => ({ ...current, notes }))}
+                value={settings.notesById[widget.id] ?? ""}
+                onChange={(notes) =>
+                  setSettings((current) => ({
+                    ...current,
+                    notesById: { ...current.notesById, [widget.id]: notes },
+                  }))
+                }
               />
             ) : null}
             {widget.type === "bookmarks" ? <BookmarksWidget /> : null}

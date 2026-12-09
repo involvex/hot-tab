@@ -438,6 +438,10 @@ a {
   align-items: center;
 }
 
+.widget-add-row {
+  margin-top: 0.25rem;
+}
+
 .checkbox {
   display: inline-flex;
   gap: 0.45rem;

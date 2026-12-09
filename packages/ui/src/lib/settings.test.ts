@@ -3,8 +3,12 @@ import { importSettings } from "./storage";
 import {
   DEFAULT_SETTINGS,
   THEME_PRESETS,
+  addWidgetInstance,
   applyThemePreset,
+  canAddWidget,
+  labelForWidgetInstance,
   normalizeSettings,
+  removeWidgetInstance,
   resolveSearchTemplate,
   type HotTabSettings,
 } from "./settings";
@@ -90,6 +94,7 @@ describe("normalizeSettings", () => {
     expect(next.screenshot.copyToClipboard).toBe(false);
     expect(next.search).toEqual(DEFAULT_SETTINGS.search);
     expect(next.widgets).toEqual(DEFAULT_SETTINGS.widgets);
+    expect(next.version).toBe(2);
   });
 
   test("applies hacker preset values on normalize", () => {
@@ -150,12 +155,124 @@ describe("normalizeSettings", () => {
       "topSites",
     ]);
   });
+
+  test("migrates v1 notes and speedDial globals into instance maps", () => {
+    const next = normalizeSettings({
+      version: 1,
+      widgets: [
+        { id: "search", type: "search", size: "l", visible: true, order: 0 },
+        { id: "clock", type: "clock", size: "m", visible: true, order: 1 },
+        { id: "speedDial", type: "speedDial", size: "l", visible: true, order: 2 },
+        { id: "notes", type: "notes", size: "m", visible: true, order: 3 },
+      ],
+      notes: "legacy pad",
+      speedDial: [{ id: "x", title: "Example", url: "https://example.test/" }],
+    });
+
+    expect(next.version).toBe(2);
+    expect(next.notesById.notes).toBe("legacy pad");
+    expect(next.speedDialById.speedDial).toEqual([
+      { id: "x", title: "Example", url: "https://example.test/" },
+    ]);
+    expect((next as { notes?: string }).notes).toBeUndefined();
+    expect((next as { speedDial?: unknown }).speedDial).toBeUndefined();
+  });
+
+  test("collapses duplicate single-instance widgets to one", () => {
+    const next = normalizeSettings({
+      widgets: [
+        { id: "search-a", type: "search", size: "l", visible: true, order: 0 },
+        { id: "search-b", type: "search", size: "m", visible: true, order: 1 },
+        { id: "clock", type: "clock", size: "m", visible: true, order: 2 },
+      ],
+    });
+
+    expect(next.widgets.filter((widget) => widget.type === "search")).toHaveLength(1);
+    expect(next.widgets.find((widget) => widget.type === "search")?.id).toBe("search-a");
+  });
+
+  test("keeps multiple notes instances up to the cap", () => {
+    const next = normalizeSettings({
+      widgets: [
+        { id: "notes-1", type: "notes", size: "m", visible: true, order: 0 },
+        { id: "notes-2", type: "notes", size: "m", visible: true, order: 1 },
+        { id: "notes-3", type: "notes", size: "m", visible: true, order: 2 },
+        { id: "notes-4", type: "notes", size: "m", visible: true, order: 3 },
+        { id: "notes-5", type: "notes", size: "m", visible: true, order: 4 },
+      ],
+      notesById: {
+        "notes-1": "one",
+        "notes-2": "two",
+        "notes-3": "three",
+        "notes-4": "four",
+        "notes-5": "five",
+      },
+    });
+
+    const notes = next.widgets.filter((widget) => widget.type === "notes");
+    expect(notes).toHaveLength(4);
+    expect(next.notesById["notes-1"]).toBe("one");
+    expect(next.notesById["notes-4"]).toBe("four");
+    expect(next.notesById["notes-5"]).toBeUndefined();
+  });
+});
+
+describe("widget instances", () => {
+  test("addWidgetInstance creates a second notes board", () => {
+    const next = addWidgetInstance(DEFAULT_SETTINGS, "notes");
+    const notes = next.widgets.filter((widget) => widget.type === "notes");
+    expect(notes).toHaveLength(2);
+    const added = notes.find((widget) => widget.id !== "notes");
+    expect(added).toBeTruthy();
+    expect(next.notesById[added!.id]).toBe("");
+  });
+
+  test("canAddWidget respects the multi-instance cap", () => {
+    let settings = DEFAULT_SETTINGS;
+    for (let i = 0; i < 3; i += 1) {
+      settings = addWidgetInstance(settings, "notes");
+    }
+    expect(settings.widgets.filter((widget) => widget.type === "notes")).toHaveLength(4);
+    expect(canAddWidget(settings, "notes")).toBe(false);
+    expect(addWidgetInstance(settings, "notes")).toEqual(settings);
+  });
+
+  test("canAddWidget blocks a second search", () => {
+    expect(canAddWidget(DEFAULT_SETTINGS, "search")).toBe(false);
+  });
+
+  test("removeWidgetInstance drops the payload map entry", () => {
+    const withExtra = addWidgetInstance(DEFAULT_SETTINGS, "notes");
+    const extraId = withExtra.widgets.find(
+      (widget) => widget.type === "notes" && widget.id !== "notes",
+    )!.id;
+    const next = removeWidgetInstance(
+      {
+        ...withExtra,
+        notesById: { ...withExtra.notesById, [extraId]: "scratch" },
+      },
+      extraId,
+    );
+    expect(next.widgets.some((widget) => widget.id === extraId)).toBe(false);
+    expect(next.notesById[extraId]).toBeUndefined();
+  });
+
+  test("labelForWidgetInstance numbers duplicates", () => {
+    const withExtra = addWidgetInstance(DEFAULT_SETTINGS, "notes");
+    const ordered = [...withExtra.widgets].sort((a, b) => a.order - b.order);
+    const notes = ordered.filter((widget) => widget.type === "notes");
+    expect(labelForWidgetInstance(withExtra.widgets, notes[0]!)).toBe("Notes");
+    expect(labelForWidgetInstance(withExtra.widgets, notes[1]!)).toBe("Notes 2");
+  });
 });
 
 describe("applyThemePreset", () => {
   test("fills hacker colors and keeps other settings", () => {
-    const next = applyThemePreset({ ...DEFAULT_SETTINGS, notes: "keep me" }, "hacker");
-    expect(next.notes).toBe("keep me");
+    const next = applyThemePreset(
+      { ...DEFAULT_SETTINGS, notesById: { notes: "keep me" } },
+      "hacker",
+    );
+    expect(next.notesById.notes).toBe("keep me");
     expect(next.theme.preset).toBe("hacker");
     expect(next.theme.accent).toBe(THEME_PRESETS.hacker.accent);
   });
@@ -172,7 +289,7 @@ describe("importSettings", () => {
   test("imports a valid settings JSON payload", () => {
     const payload: HotTabSettings = {
       ...DEFAULT_SETTINGS,
-      notes: "hello",
+      notesById: { notes: "hello" },
       screenshot: { copyToClipboard: true },
       search: {
         providerId: "ecosia",
@@ -180,7 +297,7 @@ describe("importSettings", () => {
       },
     };
 
-    expect(importSettings(JSON.stringify(payload)).notes).toBe("hello");
+    expect(importSettings(JSON.stringify(payload)).notesById.notes).toBe("hello");
     expect(importSettings(JSON.stringify(payload)).search.providerId).toBe("ecosia");
     expect(importSettings(JSON.stringify(payload)).screenshot.copyToClipboard).toBe(true);
   });
@@ -204,6 +321,22 @@ describe("importSettings", () => {
       },
     };
     expect(importSettings(JSON.stringify(payload)).search.providerId).toBe("duckduckgo");
+  });
+
+  test("imports legacy v1 JSON with top-level notes", () => {
+    const legacy = {
+      version: 1,
+      theme: DEFAULT_SETTINGS.theme,
+      search: { providerId: "ecosia", customTemplate: DEFAULT_SETTINGS.search.customTemplate },
+      screenshot: { copyToClipboard: false },
+      widgets: DEFAULT_SETTINGS.widgets,
+      notes: "from v1",
+      speedDial: [{ id: "a", title: "A", url: "https://a.test/" }],
+    };
+    const next = importSettings(JSON.stringify(legacy));
+    expect(next.version).toBe(2);
+    expect(next.notesById.notes).toBe("from v1");
+    expect(next.speedDialById.speedDial).toEqual([{ id: "a", title: "A", url: "https://a.test/" }]);
   });
 });
 

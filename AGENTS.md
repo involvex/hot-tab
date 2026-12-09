@@ -49,7 +49,7 @@ dist/chrome
 
 ## Current work
 
-Hot Tab v0.3.1: settings hygiene (PWA screenshot gate, provider sanitize, `#settings` deep link, drop unused bridge). See `CHANGELOG.md`.
+Hot Tab v0.4.0: Custom dashboard — multi-instance notes/speed dial (`notesById` / `speedDialById`, settings v2). See `CHANGELOG.md`.
 
 ## Learned preferences
 
@@ -67,3 +67,4 @@ Hot Tab v0.3.1: settings hygiene (PWA screenshot gate, provider sanitize, `#sett
 - Toolbar action has no popup: left-click screenshots; `contextMenus` for clipboard / split / settings
 - Theme presets: `default`, `hacker`, `paper`, `midnight`
 - Extension-only widgets: `bookmarks`, `topSites` (optional permissions + Grant access CTA)
+- Multi-instance widgets: `notes`, `speedDial` (cap 4); settings schema version 2 uses `notesById` / `speedDialById`

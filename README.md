@@ -23,7 +23,7 @@ Ad blocking is **not** part of this extension (Chrome single-purpose + MV3 limit
 
 ## Features
 
-- Widgets: search, clock, speed dial, notes, plus extension-only bookmarks and top sites (show/hide, reorder, size S/M/L)
+- Widgets: search, clock, speed dial, notes, plus extension-only bookmarks and top sites (show/hide, reorder, size S/M/L; add/remove instances — multiple notes and speed dial boards)
 - Theme presets: Default, Hacker, Paper, Midnight, plus light / dark / system, accent, gradient / solid / image URL, font scale
 - Search: browser default via `chrome.search` in the extension; DuckDuckGo, Brave, Ecosia, or a custom `{query}` template
 - Settings export / import (JSON) so the PWA and extension can share the same layout

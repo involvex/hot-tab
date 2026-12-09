@@ -1,16 +1,23 @@
 import type { ChangeEvent } from "react";
 import { isChromeExtension, platformLabel } from "../lib/platform";
 import {
+  MULTI_INSTANCE_WIDGET_TYPES,
   SEARCH_PROVIDERS,
   THEME_PRESETS,
+  addWidgetInstance,
   applyThemePreset,
+  canAddWidget,
   isExtensionOnlyWidget,
+  labelForWidgetInstance,
+  labelForWidgetType,
+  removeWidgetInstance,
   type BackgroundType,
   type HotTabSettings,
   type ThemeMode,
   type ThemePreset,
   type WidgetConfig,
   type WidgetSize,
+  type WidgetType,
 } from "../lib/settings";
 import { supportsSplitView } from "../lib/split";
 import { downloadSettingsFile, importSettings } from "../lib/storage";
@@ -29,6 +36,9 @@ export function SettingsPanel({ open, settings, onClose, onChange }: Props) {
     (provider) => !(provider.extensionOnly && !isChromeExtension()),
   );
   const splitAvailable = supportsSplitView();
+  const addableTypes = (
+    [...MULTI_INSTANCE_WIDGET_TYPES, "search", "clock", "bookmarks", "topSites"] as WidgetType[]
+  ).filter((type) => isChromeExtension() || !isExtensionOnlyWidget(type));
 
   function updateTheme<K extends keyof HotTabSettings["theme"]>(
     key: K,
@@ -296,7 +306,7 @@ export function SettingsPanel({ open, settings, onClose, onChange }: Props) {
                         })
                       }
                     />
-                    <span>{labelForWidget(widget.type)}</span>
+                    <span>{labelForWidgetInstance(settings.widgets, widget)}</span>
                   </label>
                   <select
                     value={widget.size}
@@ -326,10 +336,36 @@ export function SettingsPanel({ open, settings, onClose, onChange }: Props) {
                     >
                       ↓
                     </button>
+                    <button
+                      type="button"
+                      className="btn ghost"
+                      aria-label={`Remove ${labelForWidgetInstance(settings.widgets, widget)}`}
+                      onClick={() => onChange(removeWidgetInstance(settings, widget.id))}
+                    >
+                      Remove
+                    </button>
                   </div>
                 </li>
               ))}
           </ul>
+          <div className="row-actions widget-add-row">
+            {addableTypes.map((type) =>
+              canAddWidget(settings, type) ? (
+                <button
+                  key={type}
+                  type="button"
+                  className="btn"
+                  onClick={() => onChange(addWidgetInstance(settings, type))}
+                >
+                  Add {labelForWidgetType(type)}
+                </button>
+              ) : null,
+            )}
+          </div>
+          <p className="hint">
+            Add more Notes or Speed dial boards (up to 4 each). Search, clock, bookmarks, and top
+            sites stay single-instance.
+          </p>
         </section>
 
         <section className="settings-section">
@@ -347,25 +383,4 @@ export function SettingsPanel({ open, settings, onClose, onChange }: Props) {
       </aside>
     </div>
   );
-}
-
-function labelForWidget(type: WidgetConfig["type"]): string {
-  switch (type) {
-    case "search":
-      return "Search";
-    case "clock":
-      return "Clock";
-    case "speedDial":
-      return "Speed dial";
-    case "notes":
-      return "Notes";
-    case "bookmarks":
-      return "Bookmarks";
-    case "topSites":
-      return "Top sites";
-    default: {
-      const _exhaustive: never = type;
-      return _exhaustive;
-    }
-  }
 }
