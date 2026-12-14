@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { BookmarksWidget } from "./components/BookmarksWidget";
 import { ClockWidget } from "./components/ClockWidget";
+import { GoogleKeepWidget } from "./components/GoogleKeepWidget";
 import { NotesWidget } from "./components/NotesWidget";
 import { SearchWidget } from "./components/SearchWidget";
 import { SettingsPanel } from "./components/SettingsPanel";
@@ -176,6 +177,7 @@ export default function App() {
             ) : null}
             {widget.type === "bookmarks" ? <BookmarksWidget /> : null}
             {widget.type === "topSites" ? <TopSitesWidget /> : null}
+            {widget.type === "googleKeep" ? <GoogleKeepWidget /> : null}
           </div>
         ))}
       </main>

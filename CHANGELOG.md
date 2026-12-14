@@ -2,6 +2,12 @@
 
 All notable changes to Hot Tab are documented in this file.
 
+## [Unreleased]
+
+### Added
+
+- Extension-only Google Keep panel that opens Keep in a tab (or Chrome split when available). Keep cannot be embedded or synced via API on personal Gmail.
+
 ## [0.5.0] - 2026-12-09
 
 ### Added

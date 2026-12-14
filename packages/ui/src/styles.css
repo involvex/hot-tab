@@ -243,6 +243,24 @@ a {
   min-height: 8rem;
 }
 
+.google-keep-body {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.google-keep-copy {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--text) 78%, transparent);
+}
+
+.google-keep-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
 .btn {
   border-radius: 0.85rem;
   border: 1px solid var(--panel-border);

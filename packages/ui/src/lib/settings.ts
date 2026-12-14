@@ -4,9 +4,14 @@ export type ThemeMode = "light" | "dark" | "system";
 export type ThemePreset = "default" | "hacker" | "paper" | "midnight";
 export type BackgroundType = "gradient" | "solid" | "image";
 export type WidgetSize = "s" | "m" | "l";
-export type WidgetType = "search" | "clock" | "speedDial" | "notes" | "bookmarks" | "topSites";
+export type WidgetType =
+  "search" | "clock" | "speedDial" | "notes" | "bookmarks" | "topSites" | "googleKeep";
 
-export const EXTENSION_ONLY_WIDGET_TYPES: readonly WidgetType[] = ["bookmarks", "topSites"];
+export const EXTENSION_ONLY_WIDGET_TYPES: readonly WidgetType[] = [
+  "bookmarks",
+  "topSites",
+  "googleKeep",
+];
 export const MULTI_INSTANCE_WIDGET_TYPES: readonly WidgetType[] = ["notes", "speedDial"];
 export const MAX_INSTANCES_PER_MULTI_TYPE = 4;
 
@@ -29,6 +34,7 @@ const VALID_WIDGET_TYPES: readonly WidgetType[] = [
   "notes",
   "bookmarks",
   "topSites",
+  "googleKeep",
 ];
 
 function isWidgetType(value: unknown): value is WidgetType {
@@ -179,6 +185,7 @@ export const DEFAULT_SETTINGS: HotTabSettings = {
     { id: "notes", type: "notes", size: "m", visible: true, order: 3 },
     { id: "bookmarks", type: "bookmarks", size: "l", visible: true, order: 4 },
     { id: "topSites", type: "topSites", size: "l", visible: true, order: 5 },
+    { id: "googleKeep", type: "googleKeep", size: "m", visible: false, order: 6 },
   ],
   notesById: { notes: "" },
   speedDialById: { speedDial: structuredClone(DEFAULT_SPEED_DIAL) },
@@ -226,7 +233,8 @@ export function addWidgetInstance(settings: HotTabSettings, type: WidgetType): H
     settings.widgets.length === 0
       ? 0
       : Math.max(...settings.widgets.map((widget) => widget.order)) + 1;
-  const size: WidgetSize = type === "clock" || type === "notes" ? "m" : "l";
+  const size: WidgetSize =
+    type === "clock" || type === "notes" || type === "googleKeep" ? "m" : "l";
 
   const next: HotTabSettings = {
     ...settings,
@@ -280,6 +288,8 @@ export function labelForWidgetType(type: WidgetType): string {
       return "Bookmarks";
     case "topSites":
       return "Top sites";
+    case "googleKeep":
+      return "Google Keep";
     default: {
       const _exhaustive: never = type;
       return _exhaustive;
