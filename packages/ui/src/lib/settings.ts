@@ -5,13 +5,7 @@ export type ThemePreset = "default" | "hacker" | "paper" | "midnight";
 export type BackgroundType = "gradient" | "solid" | "image";
 export type WidgetSize = "s" | "m" | "l";
 export type WidgetType =
-  | "search"
-  | "clock"
-  | "speedDial"
-  | "notes"
-  | "bookmarks"
-  | "topSites"
-  | "googleKeep";
+  "search" | "clock" | "speedDial" | "notes" | "bookmarks" | "topSites" | "googleKeep";
 
 export const EXTENSION_ONLY_WIDGET_TYPES: readonly WidgetType[] = [
   "bookmarks",
