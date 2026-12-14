@@ -46,10 +46,11 @@ dist/chrome
 - Split view needs Chrome 155+ (`chrome.tabs.createSplit` / `splitWithTabId`); feature-detect and hide UI when absent
 - Titanium NTP overrides need a build after the Aug 2026 restore; Kiwi is discontinued
 - Do not add adblock-rust / DNR blocker into this listing (single-purpose + rule limits)
+- Google Keep API is Workspace Enterprise + domain-wide delegation only; personal Gmail cannot sync notes. Keep also sends `X-Frame-Options: SAMEORIGIN`, so do not iframe it — use the `googleKeep` launcher widget instead
 
 ## Current work
 
-Hot Tab v0.5.0: Chrome profile sync — `chrome.storage.sync` for layout / search / theme tokens. See `CHANGELOG.md`.
+Hot Tab Unreleased: Google Keep launcher panel (open tab/split; no embed/API). See `CHANGELOG.md`.
 
 ## Learned preferences
 
@@ -66,6 +67,6 @@ Hot Tab v0.5.0: Chrome profile sync — `chrome.storage.sync` for layout / searc
 - Shared UI package: `@hot-tab/ui`
 - Toolbar action has no popup: left-click screenshots; `contextMenus` for clipboard / split / settings
 - Theme presets: `default`, `hacker`, `paper`, `midnight`
-- Extension-only widgets: `bookmarks`, `topSites` (optional permissions + Grant access CTA)
+- Extension-only widgets: `bookmarks`, `topSites` (optional permissions + Grant access CTA); `googleKeep` (no extra permission — opens keep.google.com)
 - Multi-instance widgets: `notes`, `speedDial` (cap 4); settings schema version 2 uses `notesById` / `speedDialById`
 - Sync key `hot-tab.settings.sync`; local key `hot-tab.settings`; sync subset omits notes/speedDial/screenshot and strips `data:` backgrounds

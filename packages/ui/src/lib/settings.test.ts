@@ -2,11 +2,14 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { importSettings } from "./storage";
 import {
   DEFAULT_SETTINGS,
+  EXTENSION_ONLY_WIDGET_TYPES,
   THEME_PRESETS,
   addWidgetInstance,
   applyThemePreset,
   canAddWidget,
+  isExtensionOnlyWidget,
   labelForWidgetInstance,
+  labelForWidgetType,
   normalizeSettings,
   removeWidgetInstance,
   resolveSearchTemplate,
@@ -131,12 +134,13 @@ describe("normalizeSettings", () => {
       "speedDial",
       "bookmarks",
       "topSites",
+      "googleKeep",
     ]);
     expect(next.widgets[0]?.visible).toBe(false);
     expect(next.widgets[1]?.visible).toBe(true);
   });
 
-  test("appends bookmarks and topSites when upgrading older settings", () => {
+  test("appends bookmarks, topSites, and googleKeep when upgrading older settings", () => {
     const next = normalizeSettings({
       widgets: [
         { id: "search", type: "search", size: "l", visible: true, order: 0 },
@@ -153,7 +157,9 @@ describe("normalizeSettings", () => {
       "notes",
       "bookmarks",
       "topSites",
+      "googleKeep",
     ]);
+    expect(next.widgets.find((widget) => widget.type === "googleKeep")?.visible).toBe(false);
   });
 
   test("migrates v1 notes and speedDial globals into instance maps", () => {
@@ -239,6 +245,38 @@ describe("widget instances", () => {
 
   test("canAddWidget blocks a second search", () => {
     expect(canAddWidget(DEFAULT_SETTINGS, "search")).toBe(false);
+  });
+
+  test("googleKeep is extension-only and single-instance", () => {
+    expect(isExtensionOnlyWidget("googleKeep")).toBe(true);
+    expect(EXTENSION_ONLY_WIDGET_TYPES).toContain("googleKeep");
+    expect(labelForWidgetType("googleKeep")).toBe("Google Keep");
+    expect(DEFAULT_SETTINGS.widgets.find((widget) => widget.type === "googleKeep")).toEqual({
+      id: "googleKeep",
+      type: "googleKeep",
+      size: "m",
+      visible: false,
+      order: 6,
+    });
+
+    setChrome({ runtime: { id: "hot-tab-test" } });
+    expect(canAddWidget(DEFAULT_SETTINGS, "googleKeep")).toBe(false);
+
+    setChrome(undefined);
+    expect(canAddWidget(DEFAULT_SETTINGS, "googleKeep")).toBe(false);
+
+    const withoutKeep: HotTabSettings = {
+      ...DEFAULT_SETTINGS,
+      widgets: DEFAULT_SETTINGS.widgets.filter((widget) => widget.type !== "googleKeep"),
+    };
+    setChrome({ runtime: { id: "hot-tab-test" } });
+    expect(canAddWidget(withoutKeep, "googleKeep")).toBe(true);
+    const added = addWidgetInstance(withoutKeep, "googleKeep");
+    expect(added.widgets.filter((widget) => widget.type === "googleKeep")).toHaveLength(1);
+    expect(added.widgets.find((widget) => widget.type === "googleKeep")?.size).toBe("m");
+
+    setChrome(undefined);
+    expect(canAddWidget(withoutKeep, "googleKeep")).toBe(false);
   });
 
   test("removeWidgetInstance drops the payload map entry", () => {

@@ -38,7 +38,14 @@ export function SettingsPanel({ open, settings, syncError, onClose, onChange }: 
   );
   const splitAvailable = supportsSplitView();
   const addableTypes = (
-    [...MULTI_INSTANCE_WIDGET_TYPES, "search", "clock", "bookmarks", "topSites"] as WidgetType[]
+    [
+      ...MULTI_INSTANCE_WIDGET_TYPES,
+      "search",
+      "clock",
+      "bookmarks",
+      "topSites",
+      "googleKeep",
+    ] as WidgetType[]
   ).filter((type) => isChromeExtension() || !isExtensionOnlyWidget(type));
 
   function updateTheme<K extends keyof HotTabSettings["theme"]>(
@@ -364,8 +371,8 @@ export function SettingsPanel({ open, settings, syncError, onClose, onChange }: 
             )}
           </div>
           <p className="hint">
-            Add more Notes or Speed dial boards (up to 4 each). Search, clock, bookmarks, and top
-            sites stay single-instance.
+            Add more Notes or Speed dial boards (up to 4 each). Search, clock, bookmarks, top sites,
+            and Google Keep stay single-instance.
           </p>
         </section>
 
