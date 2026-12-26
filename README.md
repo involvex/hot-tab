@@ -23,7 +23,7 @@ Ad blocking is **not** part of this extension (Chrome single-purpose + MV3 limit
 
 ## Features
 
-- Widgets: search, clock, speed dial, notes, plus extension-only bookmarks and top sites (show/hide, reorder, size S/M/L; add/remove instances — multiple notes and speed dial boards)
+- Widgets: search, clock, speed dial, notes, plus extension-only bookmarks, top sites, and Google Keep (show/hide, reorder, size S/M/L; add/remove instances — multiple notes and speed dial boards)
 - Theme presets: Default, Hacker, Paper, Midnight, plus light / dark / system, accent, gradient / solid / image URL, font scale
 - Search: browser default via `chrome.search` in the extension; DuckDuckGo, Brave, Ecosia, or a custom `{query}` template
 - Settings export / import (JSON) so the PWA and extension can share the same layout
@@ -31,8 +31,9 @@ Ad blocking is **not** part of this extension (Chrome single-purpose + MV3 limit
 - Full-page screenshot of the active tab (stitched viewport captures; blocked on `chrome://`, Web Store, and extension pages)
 - Toolbar icon menu: screenshot, copy to clipboard, split with new Hot Tab (Chrome 155+), open settings
 - Optional setting to copy screenshots to the clipboard instead of opening a save dialog
-- Split view actions for search, speed dial, bookmarks, and top sites when the browser exposes `chrome.tabs.createSplit`
+- Split view actions for search, speed dial, bookmarks, top sites, and Google Keep when the browser exposes `chrome.tabs.createSplit`
 - Bookmarks and top sites request optional Chrome permissions only when you click **Grant access**
+- Google Keep (extension): opens `keep.google.com` in a tab or Chrome split. Hidden by default — enable it in Customize. Keep cannot be embedded, and personal Gmail cannot sync notes via the Keep API
 
 ## Layout
 

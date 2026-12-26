@@ -4,9 +4,18 @@ All notable changes to Hot Tab are documented in this file.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-26
+
 ### Added
 
-- Extension-only Google Keep panel that opens Keep in a tab (or Chrome split when available). Keep cannot be embedded or synced via API on personal Gmail.
+- Extension-only Google Keep panel that opens Keep in a tab (or Chrome split when available). Enable it in Customize; it stays hidden by default. Keep cannot be embedded or synced via API on personal Gmail.
+
+## [0.5.1] - 2026-12-09
+
+### Fixed
+
+- Chrome Sync quota is measured in UTF-8 bytes so non-ASCII settings cannot slip past the 8 KB limit.
+- A failed Chrome Sync read keeps local settings and shows the Settings hint.
 
 ## [0.5.0] - 2026-12-09
 
