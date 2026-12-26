@@ -50,7 +50,7 @@ dist/chrome
 
 ## Current work
 
-Hot Tab Unreleased: Google Keep launcher panel (open tab/split; no embed/API). See `CHANGELOG.md`.
+Hot Tab 0.6.0: Google Keep launcher panel (open tab/split; no embed/API). See `CHANGELOG.md`.
 
 ## Learned preferences
 
